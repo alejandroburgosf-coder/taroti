@@ -3,7 +3,7 @@ export const ENLACES = {
   // URL del disparador «Inbound Webhook» del flujo de GHL «App Taroti · Alta»
   altaWebhook: '',
   comunidad: 'https://escuelainternacionaldetarotconsciente.app.clientclub.net/communities/groups/familia-tarot-consciente/home',
-  portal: 'https://escuelainternacionaldetarotconsciente.app.clientclub.net',
+  portal: 'https://escuelainternacionaldetarotconsciente.app.clientclub.net/courses',
   whatsappAvisos: '',
   regalo: 'https://aleburgos.com/arcanodelalma',
   testIntuicion: 'https://aleburgos.com/test-intuicion',
