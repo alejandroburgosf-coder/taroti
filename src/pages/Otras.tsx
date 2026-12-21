@@ -1,0 +1,173 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { HojaInstalar, useInstalar } from '../components/Instalar'
+import { Cabecera, EnlaceExterno } from '../components/Marco'
+import { CURSOS, ENLACES, PLANES } from '../config'
+import { useEstado } from '../lib/estado'
+
+
+export function Familia() {
+  const canales = [
+    { n: 'Carta del día', e: '☀️', c: 'var(--butter)' },
+    { n: 'Carta de la semana', e: '🌈', c: 'var(--lilac)' },
+    { n: 'Consejo de Taroti', e: '💬', c: 'var(--mint)' },
+    { n: 'Directos', e: '🎥', c: 'var(--lilac)' },
+  ]
+  return (
+    <main className="app stack">
+      <Cabecera titulo="Tu familia" sub="Familia Tarot Consciente" />
+      <section className="card" style={{ background: 'linear-gradient(135deg, var(--lilac), var(--peach))', border: 'none' }}>
+        <h2>Tu casa del tarot consciente 💜</h2>
+        <p className="mt8">Cada día publicamos tu carta, un consejo de Taroti y los avisos de los directos. Entra cuando quieras para verlos.</p>
+        <EnlaceExterno href={ENLACES.comunidad} className="btn block mt16">Ver el contenido de hoy</EnlaceExterno>
+        <p className="small muted mt8 center">Se abre el portal de la escuela. Entra con tu mismo correo.</p>
+      </section>
+      <h2 className="mt8">Lo que encontrarás</h2>
+      <div className="grid2">
+        {canales.map((x) => (
+          <EnlaceExterno key={x.n} href={ENLACES.comunidad} className="tile" style={{ background: x.c }}>
+            <span className="emoji" aria-hidden="true">{x.e}</span>
+            <span>{x.n}</span>
+          </EnlaceExterno>
+        ))}
+      </div>
+      {ENLACES.whatsappAvisos && (
+        <EnlaceExterno href={ENLACES.whatsappAvisos} className="btn white block">Recibe los avisos por WhatsApp</EnlaceExterno>
+      )}
+      <EnlaceExterno href={ENLACES.instagram} className="btn white block">Síguenos en Instagram</EnlaceExterno>
+    </main>
+  )
+}
+
+export function Aprender() {
+  return (
+    <main className="app stack">
+      <Cabecera titulo="Aprender" sub="Tus cursos y regalos" />
+      <EnlaceExterno href={ENLACES.testIntuicion} className="card row" style={{ textDecoration: 'none', color: 'inherit', background: 'var(--mint)', border: 'none' }}>
+        <span style={{ fontSize: 30 }} aria-hidden="true">🧭</span>
+        <span><strong>Test gratis: ¿cómo está tu intuición?</strong><br /><span className="small muted">3 minutos · resultado al momento</span></span>
+      </EnlaceExterno>
+      <div className="grid2">
+        {CURSOS.map((c) => (
+          <EnlaceExterno key={c.id} href={ENLACES.portal} className="tile" style={{ background: c.color }}>
+            {!c.planes.includes('gratis') && <span className="candado" aria-label="Con plan">🔑</span>}
+            <span className="emoji" aria-hidden="true">{c.emoji}</span>
+            <span>{c.nombre}<br /><span className="small muted" style={{ fontWeight: 600 }}>{c.desc}</span></span>
+          </EnlaceExterno>
+        ))}
+      </div>
+      <p className="small muted center">🔑 Incluido en la Biblioteca o el Aquelarre. Entra al portal con tu mismo correo.</p>
+    </main>
+  )
+}
+
+export function Planes() {
+  const { perfil } = useEstado()
+  return (
+    <main className="app stack">
+      <Cabecera titulo="Elige tu camino" sub="Planes" />
+      <p className="muted">La app es gratis para siempre. Si quieres ir más hondo, aquí tienes tres caminos.</p>
+      {PLANES.map((p) => (
+        <section key={p.id} className={'plan' + (p.destacado ? ' destacado' : '')} style={{ background: p.color }}>
+          {p.destacado && <span className="badge">Con Alejandro</span>}
+          <h2>{p.nombre}</h2>
+          <p className="mt8"><span className="precio">{p.precio}</span> <span className="muted">{p.periodo}</span></p>
+          <ul>{p.incluye.map((x) => <li key={x}>{x}</li>)}</ul>
+          {p.nota && <p className="small muted" style={{ marginTop: -6, marginBottom: 12 }}>{p.nota}</p>}
+          {(
+            <EnlaceExterno href={ENLACES.checkout[p.id] ? ENLACES.checkout[p.id] + (perfil?.email ? `?email=${encodeURIComponent(perfil.email)}` : '') : ''} className="btn block">
+              Elegir {p.nombre.split(' ')[0]}
+            </EnlaceExterno>
+          )}
+        </section>
+      ))}
+      <p className="small muted center">Pago seguro. Puedes cancelar el Círculo y la Biblioteca cuando quieras.</p>
+    </main>
+  )
+}
+
+export function Perfil() {
+  const { perfil, cerrarSesion, racha } = useEstado()
+  const { puede, instalar, abierta, cerrar } = useInstalar()
+  const nav = useNavigate()
+  return (
+    <main className="app stack">
+      <button className="btn ghost small" style={{ alignSelf: 'flex-start' }} onClick={() => nav(-1)}>← Volver</button>
+      <div className="center stack" style={{ alignItems: 'center' }}>
+        <img className="avatar" src="/taroti.png" alt="" width={96} height={96} />
+        <h1>{perfil?.nombre}</h1>
+        <p className="muted">{perfil?.email}</p>
+      </div>
+      <section className="card stack">
+        <div className="row between"><span className="muted">Días seguidos</span><strong>🔥 {racha.dias}</strong></div>
+      </section>
+      {puede && <button className="btn white block" onClick={instalar}>📲 Instalar Taroti en mi móvil</button>}
+      <Link className="btn white block" to="/planes">Ver planes</Link>
+      <Link className="btn white block" to="/privacidad">Privacidad y condiciones</Link>
+      <button className="btn white block" onClick={() => { cerrarSesion(); nav('/bienvenida', { replace: true }) }}>Cerrar sesión</button>
+      <p className="small muted center">¿Quieres borrar tus datos? Escríbenos desde la comunidad o responde a cualquier correo y los borramos.</p>
+      {abierta && <HojaInstalar cerrar={cerrar} />}
+    </main>
+  )
+}
+
+export function Respira() {
+  const { marcar } = useEstado()
+  const nav = useNavigate()
+  const [fase, setFase] = useState<'listo' | 'inhala' | 'sosten' | 'exhala' | 'fin'>('listo')
+  const [vueltas, setVueltas] = useState(0)
+
+  useEffect(() => {
+    if (fase === 'listo' || fase === 'fin') return
+    const dur = { inhala: 4000, sosten: 4000, exhala: 6000 }[fase]
+    const t = setTimeout(() => {
+      if (fase === 'inhala') setFase('sosten')
+      else if (fase === 'sosten') setFase('exhala')
+      else if (vueltas + 1 >= 4) { setFase('fin'); marcar('respira') }
+      else { setVueltas(vueltas + 1); setFase('inhala') }
+    }, dur)
+    return () => clearTimeout(t)
+  }, [fase, vueltas, marcar])
+
+  const escala = fase === 'inhala' || fase === 'sosten' ? 1.15 : 0.8
+  const dur = fase === 'inhala' ? 4 : fase === 'exhala' ? 6 : 0.3
+  const texto = { listo: 'Empezar', inhala: 'Inhala…', sosten: 'Sostén…', exhala: 'Exhala…', fin: '💜' }[fase]
+
+  return (
+    <main className="app">
+      <button className="btn ghost small" onClick={() => nav('/')}>← Volver</button>
+      <div className="respira">
+        <h1 className="center">Respira 1 minuto</h1>
+        <button className="circulo-respira" style={{ transform: `scale(${escala})`, transition: `transform ${dur}s ease-in-out`, border: 'none' }}
+          onClick={() => fase === 'listo' && setFase('inhala')} aria-live="polite">
+          {texto}
+        </button>
+        <p className="muted center" style={{ maxWidth: 300 }}>
+          {fase === 'fin' ? 'Muy bien. Tu cuerpo ya está más en calma. Llévate esta paz a tu día.' : 'Inhala 4 segundos, sostén 4 y suelta en 6. Cuatro veces.'}
+        </p>
+        {fase === 'fin' && <button className="btn" onClick={() => nav('/')}>Volver a Hoy</button>}
+      </div>
+    </main>
+  )
+}
+
+export function Privacidad() {
+  const nav = useNavigate()
+  return (
+    <main className="app texto-legal">
+      <button className="btn ghost small" onClick={() => nav(-1)}>← Volver</button>
+      <h1 className="mt16">Privacidad y condiciones</h1>
+      <h2>Quién somos</h2>
+      <p>Taroti es la app de la Escuela Internacional de Tarot Consciente (EITC SPA), dirigida por Alejandro Burgos.</p>
+      <h2>Qué datos guardamos</h2>
+      <p>Tu nombre, tu correo y los temas que eliges. Los usamos para enviarte tu carta, consejos y novedades de la escuela. Puedes darte de baja en cualquier correo.</p>
+      <p>No vendemos tus datos a nadie.</p>
+      <h2>Para qué sirve Taroti</h2>
+      <p>Taroti es una herramienta de autoconocimiento y reflexión con el tarot. No predice el futuro y no sustituye a un profesional de la salud, legal o financiero.</p>
+      <h2>Pagos</h2>
+      <p>Los pagos se hacen en una página segura de la escuela. El Círculo y la Biblioteca se pueden cancelar cuando quieras.</p>
+      <h2>Borrar tus datos</h2>
+      <p>Responde a cualquier correo de la escuela pidiendo que borremos tus datos y lo hacemos.</p>
+    </main>
+  )
+}

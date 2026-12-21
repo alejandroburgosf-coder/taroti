@@ -1,0 +1,48 @@
+import { StrictMode, type ReactNode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import './index.css'
+import { Nav, Toasts } from './components/Marco'
+import { EstadoProvider, useEstado } from './lib/estado'
+import Bienvenida from './pages/Bienvenida'
+import Hoy from './pages/Hoy'
+import { Aprender, Familia, Perfil, Planes, Privacidad, Respira } from './pages/Otras'
+
+function ConCuenta({ children }: { children: ReactNode }) {
+  const { perfil } = useEstado()
+  if (!perfil) return <Navigate to="/bienvenida" replace />
+  return <>{children}</>
+}
+
+function Rutas() {
+  const { perfil } = useEstado()
+  const loc = useLocation()
+  const sinNav = ['/bienvenida', '/respira', '/privacidad'].includes(loc.pathname)
+  return (
+    <>
+      <Routes>
+        <Route path="/bienvenida" element={perfil ? <Navigate to="/" replace /> : <Bienvenida />} />
+        <Route path="/privacidad" element={<Privacidad />} />
+        <Route path="/" element={<ConCuenta><Hoy /></ConCuenta>} />
+        <Route path="/familia" element={<ConCuenta><Familia /></ConCuenta>} />
+        <Route path="/aprender" element={<ConCuenta><Aprender /></ConCuenta>} />
+        <Route path="/planes" element={<ConCuenta><Planes /></ConCuenta>} />
+        <Route path="/perfil" element={<ConCuenta><Perfil /></ConCuenta>} />
+        <Route path="/respira" element={<ConCuenta><Respira /></ConCuenta>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      {perfil && !sinNav && <Nav />}
+      <Toasts />
+    </>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <BrowserRouter>
+      <EstadoProvider>
+        <Rutas />
+      </EstadoProvider>
+    </BrowserRouter>
+  </StrictMode>,
+)
