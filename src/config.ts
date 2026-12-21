@@ -42,7 +42,7 @@ export const PLANES: {
     precio: '97 USD',
     periodo: 'al mes',
     color: 'var(--sky)',
-    incluye: ['Todo el Círculo', 'Cursos Origen y Canal', 'Talleres de Pareja, Abundancia e Intuición', 'Meditaciones de pareja'],
+    incluye: ['Todo el Círculo', 'Cursos Origen y Canal', 'Talleres de Pareja, Abundancia e Intuición', 'Meditaciones guiadas por Alejandro'],
     nota: 'Sin acompañamiento de Alejandro',
   },
   {
@@ -52,7 +52,7 @@ export const PLANES: {
     periodo: '6 meses',
     color: 'var(--butter)',
     destacado: true,
-    incluye: ['Acompañamiento de Alejandro', 'Mentorías en directo y grabaciones', 'Grupo de prácticas semanal', 'Origen, Canal y pack de talleres incluido'],
+    incluye: ['Acompañamiento de Alejandro', 'Mentorías en directo y grabaciones', 'Grupo de prácticas semanal', 'Origen, Canal, talleres y meditaciones incluidos'],
   },
 ]
 
@@ -64,7 +64,14 @@ export const CURSOS: { id: string; nombre: string; desc: string; color: string; 
   { id: 'pareja', nombre: 'Pareja', desc: 'El tarot para entender tus vínculos', color: 'var(--peach)', emoji: '💞', planes: ['biblioteca', 'aquelarre'] },
   { id: 'abundancia', nombre: 'Abundancia', desc: 'Tu relación con el dinero', color: 'var(--butter)', emoji: '🌻', planes: ['biblioteca', 'aquelarre'] },
   { id: 'intuicion', nombre: 'Intuición', desc: 'Aprende a escucharte', color: 'var(--lilac)', emoji: '🔮', planes: ['biblioteca', 'aquelarre'] },
-  { id: 'meditaciones', nombre: 'Meditaciones de pareja', desc: 'Audios para sanar y reconectar', color: 'var(--mint)', emoji: '🧘', planes: ['biblioteca', 'aquelarre'] },
+]
+
+// Meditaciones guiadas por Alejandro. Todas con plan: el portal de GHL comprueba el acceso.
+export const MEDITACIONES: { id: string; nombre: string; desc: string; minutos: number; color: string; emoji: string; serie: string }[] = [
+  { id: 'conecta', nombre: 'Conecta con tu guía', desc: 'Encuentra tu ancla antes de sacar una carta', minutos: 15, color: 'var(--lilac)', emoji: '✨', serie: 'Intuición' },
+  { id: 'sanando', nombre: 'Sanando mi pareja actual', desc: 'Para mirar tu relación con amor y sin culpas', minutos: 12, color: 'var(--peach)', emoji: '💞', serie: 'Pareja' },
+  { id: 'ex', nombre: 'Liberando a los ex', desc: 'Suelta lo que quedó pendiente y recupera tu energía', minutos: 9, color: 'var(--sky)', emoji: '🕊️', serie: 'Pareja' },
+  { id: 'nueva', nombre: 'Mi nueva pareja', desc: 'Abre tu corazón a un amor sano', minutos: 9, color: 'var(--butter)', emoji: '🌷', serie: 'Pareja' },
 ]
 
 export const INTERESES = ['Amor', 'Dinero', 'Trabajo', 'Mi camino'] as const

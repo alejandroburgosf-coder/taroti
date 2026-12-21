@@ -95,6 +95,12 @@ export default function Hoy() {
         </div>
       </section>
 
+      <Link to="/meditaciones" className="card row" style={{ textDecoration: 'none', color: 'inherit', background: 'var(--sky)', border: 'none' }}>
+        <span style={{ fontSize: 30 }} aria-hidden="true">🧘</span>
+        <span style={{ flex: 1 }}><strong>Medita con Alejandro</strong><br /><span className="small muted">Meditaciones guiadas de 9 a 15 minutos</span></span>
+        <span aria-hidden="true" style={{ fontWeight: 900, color: 'var(--primary)' }}>›</span>
+      </Link>
+
       <section className="grid2">
         <EnlaceExterno href={ENLACES.regalo} className="tile" style={{ background: 'var(--peach)' }}>
           <span className="emoji" aria-hidden="true">🎁</span>

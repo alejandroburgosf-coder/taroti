@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { HojaInstalar, useInstalar } from '../components/Instalar'
 import { Cabecera, EnlaceExterno } from '../components/Marco'
-import { CURSOS, ENLACES, PLANES } from '../config'
+import { CURSOS, ENLACES, MEDITACIONES, PLANES } from '../config'
 import { useEstado } from '../lib/estado'
 
 
@@ -47,6 +47,11 @@ export function Aprender() {
         <span style={{ fontSize: 30 }} aria-hidden="true">🧭</span>
         <span><strong>Test gratis: ¿cómo está tu intuición?</strong><br /><span className="small muted">3 minutos · resultado al momento</span></span>
       </EnlaceExterno>
+      <Link to="/meditaciones" className="card row" style={{ textDecoration: 'none', color: 'inherit', background: 'var(--lilac)', border: 'none' }}>
+        <span style={{ fontSize: 30 }} aria-hidden="true">🧘</span>
+        <span style={{ flex: 1 }}><strong>Meditaciones guiadas</strong><br /><span className="small muted">{MEDITACIONES.length} meditaciones con la voz de Alejandro</span></span>
+        <span aria-hidden="true" style={{ fontWeight: 900, color: 'var(--primary)' }}>›</span>
+      </Link>
       <div className="grid2">
         {CURSOS.map((c) => (
           <EnlaceExterno key={c.id} href={ENLACES.portal} className="tile" style={{ background: c.color }}>
@@ -57,6 +62,35 @@ export function Aprender() {
         ))}
       </div>
       <p className="small muted center">🔑 Incluido en la Biblioteca o el Aquelarre. Entra al portal con tu mismo correo.</p>
+    </main>
+  )
+}
+
+export function Meditaciones() {
+  const nav = useNavigate()
+  return (
+    <main className="app stack">
+      <button className="btn ghost small" style={{ alignSelf: 'flex-start' }} onClick={() => nav(-1)}>← Volver</button>
+      <header className="stack" style={{ gap: 6 }}>
+        <p className="label">Meditaciones</p>
+        <h1>Un momento para ti</h1>
+        <p className="muted">Ponte cómodo o cómoda, usa auriculares y déjate guiar por la voz de Alejandro.</p>
+      </header>
+      {MEDITACIONES.map((m) => (
+        <EnlaceExterno key={m.id} href={ENLACES.portal} className="card row" style={{ textDecoration: 'none', color: 'inherit', background: m.color, border: 'none', textAlign: 'left', width: '100%' }}>
+          <span style={{ width: 54, height: 54, borderRadius: 18, background: '#fff', display: 'grid', placeItems: 'center', fontSize: 26, flex: 'none' }} aria-hidden="true">{m.emoji}</span>
+          <span style={{ flex: 1 }}>
+            <span className="small muted" style={{ fontWeight: 800 }}>{m.serie} · {m.minutos} min</span><br />
+            <strong>{m.nombre}</strong><br />
+            <span className="small muted">{m.desc}</span>
+          </span>
+          <span aria-hidden="true" style={{ fontSize: 22, color: 'var(--primary)' }}>▶</span>
+        </EnlaceExterno>
+      ))}
+      <section className="card center stack" style={{ background: '#fff' }}>
+        <p className="small muted">🔑 Incluidas en la Biblioteca y el Aquelarre. Se abren en el portal de la escuela: entra con tu mismo correo.</p>
+        <Link className="btn ghost" to="/planes">Ver planes</Link>
+      </section>
     </main>
   )
 }

@@ -6,7 +6,7 @@ import { Nav, Toasts } from './components/Marco'
 import { EstadoProvider, useEstado } from './lib/estado'
 import Bienvenida from './pages/Bienvenida'
 import Hoy from './pages/Hoy'
-import { Aprender, Familia, Perfil, Planes, Privacidad, Respira } from './pages/Otras'
+import { Aprender, Familia, Meditaciones, Perfil, Planes, Privacidad, Respira } from './pages/Otras'
 
 function ConCuenta({ children }: { children: ReactNode }) {
   const { perfil } = useEstado()
@@ -28,6 +28,7 @@ function Rutas() {
         <Route path="/aprender" element={<ConCuenta><Aprender /></ConCuenta>} />
         <Route path="/planes" element={<ConCuenta><Planes /></ConCuenta>} />
         <Route path="/perfil" element={<ConCuenta><Perfil /></ConCuenta>} />
+        <Route path="/meditaciones" element={<ConCuenta><Meditaciones /></ConCuenta>} />
         <Route path="/respira" element={<ConCuenta><Respira /></ConCuenta>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
