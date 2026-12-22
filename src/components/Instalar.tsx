@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }
 
+const ua = navigator.userAgent
+
 export function estaInstalada() {
   return (
     window.matchMedia('(display-mode: standalone)').matches ||
@@ -10,36 +12,146 @@ export function estaInstalada() {
 }
 
 export function esIphone() {
-  return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  return /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+}
+export const esAndroid = () => /android/i.test(ua)
+export const esMovil = () => esIphone() || esAndroid()
+
+/** Navegador metido dentro de otra app (Instagram, Facebook, TikTok…): ahí no se puede instalar. */
+export function enOtraApp() {
+  return /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|musical_ly|BytedanceWebview|TikTok|LinkedInApp|Snapchat|Pinterest|Line\/|Twitter|GSA\/|; wv\)/i.test(ua)
 }
 
+type NavIphone = 'safari' | 'chrome' | 'firefox' | 'edge' | 'otro'
+function navegadorIphone(): NavIphone {
+  if (/CriOS/i.test(ua)) return 'chrome'
+  if (/FxiOS/i.test(ua)) return 'firefox'
+  if (/EdgiOS/i.test(ua)) return 'edge'
+  if (/Safari/i.test(ua) && !/OPiOS|YaBrowser|DuckDuckGo/i.test(ua)) return 'safari'
+  return 'otro'
+}
+
+// El aviso de instalación de Android llega cuando quiere: lo guardamos y avisamos.
 let eventoGuardado: BIPEvent | null = null
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault()
   eventoGuardado = e as BIPEvent
+  window.dispatchEvent(new Event('taroti-instalable'))
 })
+window.addEventListener('appinstalled', () => {
+  eventoGuardado = null
+})
+
+/** Abre esta misma página en el navegador del teléfono (fuera de Instagram, etc.). */
+export function abrirEnNavegador() {
+  const url = location.href
+  if (esAndroid()) {
+    location.href = `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`
+  } else {
+    location.href = 'x-safari-' + url
+  }
+}
 
 export function useInstalar() {
   const [abierta, setAbierta] = useState(false)
   const [puede, setPuede] = useState(!estaInstalada())
+  const [nativo, setNativo] = useState(!!eventoGuardado)
+  const [hecha, setHecha] = useState(false)
   useEffect(() => {
-    const f = () => setPuede(false)
-    window.addEventListener('appinstalled', f)
-    return () => window.removeEventListener('appinstalled', f)
+    const listo = () => setNativo(true)
+    const fin = () => { setPuede(false); setNativo(false); setHecha(true) }
+    window.addEventListener('taroti-instalable', listo)
+    window.addEventListener('appinstalled', fin)
+    return () => {
+      window.removeEventListener('taroti-instalable', listo)
+      window.removeEventListener('appinstalled', fin)
+    }
   }, [])
   async function instalar() {
     if (eventoGuardado) {
-      await eventoGuardado.prompt()
+      const e = eventoGuardado
+      await e.prompt()
+      const { outcome } = await e.userChoice
       eventoGuardado = null
+      setNativo(false)
+      if (outcome === 'accepted') setHecha(true)
       return
     }
     setAbierta(true)
   }
-  return { puede, instalar, abierta, cerrar: () => setAbierta(false) }
+  return { puede, nativo, hecha, instalar, abierta, cerrar: () => setAbierta(false) }
+}
+
+const Paso = ({ n, children }: { n: number; children: React.ReactNode }) => (
+  <div className="paso"><b>{n}</b><p>{children}</p></div>
+)
+
+/** Los pasos exactos según el teléfono y el navegador de cada persona. */
+export function PasosInstalar() {
+  if (enOtraApp()) {
+    return (
+      <>
+        <p>Estás dentro de otra app (Instagram, Facebook…). Desde aquí no se puede instalar.</p>
+        <button className="btn block" onClick={abrirEnNavegador}>
+          Abrir en {esIphone() ? 'Safari' : 'Chrome'}
+        </button>
+        <p className="muted small">
+          Si no se abre, toca los <strong>tres puntos ···</strong> arriba a la derecha y elige
+          <strong> «Abrir en el navegador»</strong>.
+        </p>
+      </>
+    )
+  }
+
+  if (esIphone()) {
+    const nav = navegadorIphone()
+    if (nav === 'safari') {
+      return (
+        <>
+          <Paso n={1}>Toca el botón <strong>Compartir</strong> <span aria-hidden="true">⬆️</span>. Está abajo; en los iPhone nuevos, dentro de los <strong>tres puntos ···</strong>.</Paso>
+          <Paso n={2}>Baja y elige <strong>«Añadir a pantalla de inicio»</strong>.</Paso>
+          <Paso n={3}>Toca <strong>Añadir</strong>.</Paso>
+          <Paso n={4}>Abre <strong>Taroti</strong> desde tu pantalla de inicio y sigue allí.</Paso>
+          <p className="muted small">¿No ves «Añadir a pantalla de inicio»? Si abajo hay una brújula 🧭, tócala primero para pasar a Safari.</p>
+        </>
+      )
+    }
+    return (
+      <>
+        <Paso n={1}>Toca el botón <strong>Compartir</strong> <span aria-hidden="true">⬆️</span>{nav === 'chrome' ? <> arriba, a la derecha de la dirección</> : <> del navegador</>}.</Paso>
+        <Paso n={2}>Elige <strong>«Añadir a pantalla de inicio»</strong>. Si no aparece, toca <strong>«Más»</strong> o baja un poco.</Paso>
+        <Paso n={3}>Toca <strong>Añadir</strong>.</Paso>
+        <Paso n={4}>Abre <strong>Taroti</strong> desde tu pantalla de inicio y sigue allí.</Paso>
+      </>
+    )
+  }
+
+  if (esAndroid()) {
+    const samsung = /SamsungBrowser/i.test(ua)
+    return (
+      <>
+        {samsung ? (
+          <>
+            <Paso n={1}>Toca el <strong>menú ≡</strong> abajo a la derecha.</Paso>
+            <Paso n={2}>Elige <strong>«Añadir página a»</strong> y luego <strong>«Pantalla de inicio»</strong>.</Paso>
+          </>
+        ) : (
+          <>
+            <Paso n={1}>Toca los <strong>tres puntos ⋮</strong> arriba a la derecha.</Paso>
+            <Paso n={2}>Elige <strong>«Instalar app»</strong> o <strong>«Añadir a pantalla de inicio»</strong>.</Paso>
+          </>
+        )}
+        <Paso n={3}>Confirma con <strong>Instalar</strong>. ¡Listo!</Paso>
+        <p className="muted small">¿No te sale? Si ves «Abrir en Chrome» en el menú, tócalo primero.</p>
+      </>
+    )
+  }
+
+  return <p>Abre <strong>taroti.aleburgos.com</strong> en tu móvil y sigue los pasos que te aparecerán allí.</p>
 }
 
 export function HojaInstalar({ cerrar }: { cerrar: () => void }) {
-  const iphone = esIphone()
+  const { nativo, instalar } = useInstalar()
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && cerrar()
     window.addEventListener('keydown', k)
@@ -55,22 +167,37 @@ export function HojaInstalar({ cerrar }: { cerrar: () => void }) {
             <p className="muted small">Tenla en tu pantalla, como cualquier app.</p>
           </div>
         </div>
-        {iphone ? (
-          <>
-            <div className="paso"><b>1</b><p>Abre esta página en <strong>Safari</strong>.</p></div>
-            <div className="paso"><b>2</b><p>Toca el botón <strong>Compartir</strong> <span aria-hidden="true">⬆️</span> abajo en la pantalla.</p></div>
-            <div className="paso"><b>3</b><p>Elige <strong>«Añadir a pantalla de inicio»</strong>.</p></div>
-            <div className="paso"><b>4</b><p>Toca <strong>Añadir</strong>. ¡Listo! Ya verás a Taroti en tu móvil.</p></div>
-          </>
-        ) : (
-          <>
-            <div className="paso"><b>1</b><p>Abre esta página en <strong>Chrome</strong>.</p></div>
-            <div className="paso"><b>2</b><p>Toca los <strong>tres puntos ⋮</strong> arriba a la derecha.</p></div>
-            <div className="paso"><b>3</b><p>Elige <strong>«Instalar app»</strong> o «Añadir a pantalla de inicio».</p></div>
-          </>
-        )}
-        <button className="btn block" onClick={cerrar}>Entendido</button>
+        {nativo ? <button className="btn block" onClick={async () => { await instalar(); cerrar() }}>📲 Instalar Taroti</button> : <PasosInstalar />}
+        <button className="btn ghost block" onClick={cerrar}>Cerrar</button>
       </div>
     </div>
+  )
+}
+
+/** Primera pantalla en el móvil: antes de nada, Taroti a la pantalla de inicio. */
+export function PantallaInstalar({ seguir }: { seguir: () => void }) {
+  const { nativo, hecha, instalar } = useInstalar()
+  return (
+    <main className="app stack center" style={{ justifyContent: 'center', minHeight: '100dvh', paddingBottom: 40 }}>
+      <div style={{ background: 'var(--lilac)', borderRadius: '50%', padding: 12, width: 150, height: 150, margin: '0 auto' }}>
+        <img className="avatar" src="/taroti.png" alt="Taroti" width={126} height={126} />
+      </div>
+      <p className="label mt16">Primer paso</p>
+      <h1 style={{ fontSize: 30 }}>{hecha ? '¡Ya la tienes!' : 'Pon Taroti en tu móvil'}</h1>
+      {hecha ? (
+        <>
+          <p className="muted" style={{ fontSize: 18 }}>Taroti ya está en tu pantalla de inicio. Puedes abrirla desde allí o seguir aquí.</p>
+          <button className="btn block mt16" onClick={seguir}>Seguir</button>
+        </>
+      ) : (
+        <>
+          <p className="muted" style={{ fontSize: 18 }}>Así la abres con un toque, como cualquier app. Es gratis y no ocupa casi nada.</p>
+          <div className="card stack mt16" style={{ textAlign: 'left' }}>
+            {nativo ? <button className="btn block" onClick={instalar}>📲 Instalar Taroti</button> : <PasosInstalar />}
+          </div>
+          <button className="btn ghost small mt16" onClick={seguir}>Ahora no, seguir en el navegador</button>
+        </>
+      )}
+    </main>
   )
 }

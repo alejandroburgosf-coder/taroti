@@ -4,6 +4,7 @@ import { ENLACES, INTERESES } from '../config'
 import { EntrarConCorreo } from '../components/Acceso'
 import { guardarPerfilServidor, leerPerfilServidor, supabase, useAcceso } from '../lib/acceso'
 import { useEstado } from '../lib/estado'
+import { PantallaInstalar, esMovil, estaInstalada } from '../components/Instalar'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -18,6 +19,7 @@ export default function Bienvenida() {
   const [acepto, setAcepto] = useState(false)
   const [correos, setCorreos] = useState(false)
   const [enviando, setEnviando] = useState(false)
+  const [instalar, setInstalar] = useState(() => esMovil() && !estaInstalada())
 
   async function terminar() {
     setEnviando(true)
@@ -40,6 +42,8 @@ export default function Bienvenida() {
     guardarPerfil(perfil)
     nav('/', { replace: true })
   }
+
+  if (instalar) return <PantallaInstalar seguir={() => setInstalar(false)} />
 
   if (paso === 0) {
     return (
