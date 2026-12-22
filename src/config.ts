@@ -18,10 +18,10 @@ export const ENLACES = {
 
 // Datos legales de la empresa (se muestran en Privacidad y Términos). Si un dato está vacío, no se muestra.
 export const EMPRESA = {
-  razonSocial: 'EITC SPA',
+  razonSocial: 'Camino Consciente SpA',
   marca: 'Escuela Internacional de Tarot Consciente',
-  rut: '',
-  direccion: '',
+  rut: '78.243.885-9',
+  direccion: 'Pasaje Tiahuanaco 122, América del Sur, Maipú, Región Metropolitana',
   pais: 'Chile',
   correo: '',
   actualizado: '22 de diciembre de 2026',
