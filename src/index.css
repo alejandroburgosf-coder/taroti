@@ -206,3 +206,10 @@ p { margin: 0; }
 .profundiza summary { cursor: pointer; font-weight: 800; color: var(--primary); font-size: 14px; }
 .profundiza[open] summary { margin-bottom: 6px; }
 .profundiza p + p { margin-top: 6px; }
+
+/* Reproductor de meditación */
+.redondo { width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--primary-soft); color: var(--primary); font-size: 20px; font-weight: 900; display: grid; place-items: center; line-height: 1; cursor: pointer; }
+.redondo small { font-size: 10px; }
+.redondo.grande { width: 78px; height: 78px; background: var(--primary); color: #fff; font-size: 26px; box-shadow: 0 10px 24px rgba(108,92,231,.35); }
+.redondo:disabled { opacity: .5; }
+.barra { width: 100%; accent-color: var(--primary); }

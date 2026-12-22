@@ -4,6 +4,8 @@ import { HojaInstalar, useInstalar } from '../components/Instalar'
 import { Cabecera, EnlaceExterno } from '../components/Marco'
 import { CURSOS, ENLACES, MEDITACIONES, PLANES } from '../config'
 import { useEstado } from '../lib/estado'
+import { useCirculo } from '../lib/circulo'
+import { Portada } from '../components/Portada'
 
 
 export function Familia() {
@@ -68,7 +70,19 @@ export function Aprender() {
 
 export function Meditaciones() {
   const nav = useNavigate()
+  const { activo, activar } = useCirculo()
   const [elegida, setElegida] = useState<string | null>(null)
+  const [pidiendo, setPidiendo] = useState(false)
+  const [codigo, setCodigo] = useState('')
+  const [error, setError] = useState('')
+  const abrir = (id: string) => (activo ? nav(`/meditacion/${id}`) : setElegida(id))
+  const probar = async () => {
+    if (await activar(codigo)) {
+      const id = elegida
+      setElegida(null)
+      if (id) nav(`/meditacion/${id}`)
+    } else setError('Ese código no es correcto. Revisa el correo del Círculo.')
+  }
   return (
     <main className="app stack">
       <button className="btn ghost small" style={{ alignSelf: 'flex-start' }} onClick={() => nav(-1)}>← Volver</button>
@@ -77,32 +91,45 @@ export function Meditaciones() {
         <h1>Un momento para ti</h1>
         <p className="muted">Ponte cómodo o cómoda, usa auriculares y déjate guiar por la voz de Alejandro.</p>
       </header>
-      <section className="card row" style={{ background: '#fff', gap: 12 }}>
-        <span style={{ fontSize: 26 }} aria-hidden="true">🔒</span>
-        <p className="small" style={{ flex: 1 }}><strong>Incluidas en el Círculo Consciente (33 USD/mes).</strong> Si ya eres del Círculo, ábrelas en el portal con tu mismo correo.</p>
-      </section>
+      {!activo && (
+        <section className="card row" style={{ background: '#fff', gap: 12 }}>
+          <span style={{ fontSize: 26 }} aria-hidden="true">🔒</span>
+          <p className="small" style={{ flex: 1 }}><strong>Incluidas en el Círculo Consciente (33 USD/mes).</strong> Si ya eres del Círculo, toca una y escribe tu código.</p>
+        </section>
+      )}
       {MEDITACIONES.map((m) => (
-        <button key={m.id} onClick={() => setElegida(m.id)} className="card row" style={{ color: 'inherit', background: m.color, border: 'none', textAlign: 'left', width: '100%', font: 'inherit', cursor: 'pointer' }} aria-label={`${m.nombre}. Bloqueada: incluida en el Círculo Consciente`}>
-          <span style={{ width: 54, height: 54, borderRadius: 18, background: '#fff', display: 'grid', placeItems: 'center', fontSize: 26, flex: 'none', position: 'relative' }} aria-hidden="true">
-            {m.emoji}
-            <span style={{ position: 'absolute', right: -6, bottom: -6, width: 26, height: 26, borderRadius: 13, background: 'var(--primary)', display: 'grid', placeItems: 'center', fontSize: 13, border: '2px solid #fff' }}>🔒</span>
+        <button key={m.id} onClick={() => abrir(m.id)} className="card row" style={{ color: 'inherit', background: m.color, border: 'none', textAlign: 'left', width: '100%', font: 'inherit', cursor: 'pointer' }} aria-label={activo ? m.nombre : `${m.nombre}. Bloqueada: incluida en el Círculo Consciente`}>
+          <span style={{ width: 64, flex: 'none', position: 'relative' }} aria-hidden="true">
+            <Portada serie={m.serie} emoji={m.emoji} />
+            {!activo && <span style={{ position: 'absolute', right: -6, bottom: -6, width: 26, height: 26, borderRadius: 13, background: 'var(--primary)', display: 'grid', placeItems: 'center', fontSize: 13, border: '2px solid #fff' }}>🔒</span>}
           </span>
           <span style={{ flex: 1 }}>
             <span className="small muted" style={{ fontWeight: 800 }}>{m.serie} · {m.minutos} min</span><br />
             <strong>{m.nombre}</strong><br />
             <span className="small muted">{m.desc}</span>
           </span>
-          <span aria-hidden="true" style={{ fontSize: 18 }}>🔒</span>
+          <span aria-hidden="true" style={{ fontSize: 20, color: 'var(--primary)' }}>{activo ? '▶' : '🔒'}</span>
         </button>
       ))}
       {elegida && (
-        <div className="velo" role="presentation" onClick={() => setElegida(null)}>
+        <div className="velo" role="presentation" onClick={() => { setElegida(null); setPidiendo(false); setError('') }}>
           <div className="hoja stack" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Meditación bloqueada">
             <p style={{ fontSize: 40, textAlign: 'center' }} aria-hidden="true">🔒</p>
             <h2 className="center">{MEDITACIONES.find((m) => m.id === elegida)?.nombre}</h2>
-            <p className="center muted">Esta meditación es parte del <strong>Círculo Consciente</strong>: todas las meditaciones, rituales de luna y más por 33 USD al mes.</p>
-            <Link className="btn block" to="/planes">Unirme al Círculo</Link>
-            <EnlaceExterno href={ENLACES.portal} className="btn ghost block">Ya soy del Círculo: abrir</EnlaceExterno>
+            {!pidiendo ? (
+              <>
+                <p className="center muted">Esta meditación es parte del <strong>Círculo Consciente</strong>: todas las meditaciones, rituales de luna y más por 33 USD al mes.</p>
+                <Link className="btn block" to="/planes">Unirme al Círculo</Link>
+                <button className="btn ghost block" onClick={() => setPidiendo(true)}>Ya soy del Círculo</button>
+              </>
+            ) : (
+              <>
+                <p className="center muted">Escribe el código que te llegó en el correo de bienvenida del Círculo.</p>
+                <input className="input" value={codigo} onChange={(e) => { setCodigo(e.target.value); setError('') }} placeholder="Tu código" autoCapitalize="characters" autoComplete="off" aria-label="Código del Círculo" onKeyDown={(e) => e.key === 'Enter' && probar()} />
+                {error && <p className="small center" style={{ color: 'var(--red, #c0392b)' }}>{error}</p>}
+                <button className="btn block" onClick={probar} disabled={!codigo.trim()}>Abrir</button>
+              </>
+            )}
           </div>
         </div>
       )}
