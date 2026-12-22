@@ -9,7 +9,8 @@ import Bienvenida from './pages/Bienvenida'
 import Hoy from './pages/Hoy'
 import Meditacion from './pages/Meditacion'
 import Arcano from './pages/Arcano'
-import { Aprender, Familia, Meditaciones, Perfil, Planes, Privacidad, Respira } from './pages/Otras'
+import { Aprender, Familia, Meditaciones, Perfil, Planes, Respira } from './pages/Otras'
+import { AvisoCookies, Cookies, Creditos, Devoluciones, Privacidad, Terminos } from './pages/Legal'
 
 function ConCuenta({ children }: { children: ReactNode }) {
   const { perfil } = useEstado()
@@ -20,12 +21,16 @@ function ConCuenta({ children }: { children: ReactNode }) {
 function Rutas() {
   const { perfil } = useEstado()
   const loc = useLocation()
-  const sinNav = ['/bienvenida', '/respira', '/privacidad'].includes(loc.pathname)
+  const sinNav = ['/bienvenida', '/respira', '/privacidad', '/terminos', '/devoluciones', '/cookies', '/creditos'].includes(loc.pathname)
   return (
     <>
       <Routes>
         <Route path="/bienvenida" element={perfil ? <Navigate to="/" replace /> : <Bienvenida />} />
         <Route path="/privacidad" element={<Privacidad />} />
+        <Route path="/terminos" element={<Terminos />} />
+        <Route path="/devoluciones" element={<Devoluciones />} />
+        <Route path="/cookies" element={<Cookies />} />
+        <Route path="/creditos" element={<Creditos />} />
         <Route path="/" element={<ConCuenta><Hoy /></ConCuenta>} />
         <Route path="/familia" element={<ConCuenta><Familia /></ConCuenta>} />
         <Route path="/aprender" element={<ConCuenta><Aprender /></ConCuenta>} />
@@ -39,6 +44,7 @@ function Rutas() {
       </Routes>
       {perfil && !sinNav && <Nav />}
       <Toasts />
+      <AvisoCookies />
     </>
   )
 }

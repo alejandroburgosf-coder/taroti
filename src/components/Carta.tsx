@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Carta as TCarta } from '../data/cartas'
 
@@ -32,6 +32,12 @@ export function Carta({ carta, girada, onGirar, etiqueta }: { carta: TCarta; gir
   const [grande, setGrande] = useState(false)
   const [fallo, setFallo] = useState(false)
   const pulsar = girada ? () => setGrande(true) : onGirar
+  useEffect(() => {
+    if (!grande) return
+    const cerrar = (e: KeyboardEvent) => e.key === 'Escape' && setGrande(false)
+    window.addEventListener('keydown', cerrar)
+    return () => window.removeEventListener('keydown', cerrar)
+  }, [grande])
   return (
     <div className="carta-wrap">
       <button
@@ -57,10 +63,10 @@ export function Carta({ carta, girada, onGirar, etiqueta }: { carta: TCarta; gir
         )}
       </button>
       {grande && !fallo && createPortal(
-        <div className="carta-grande" role="dialog" aria-label={carta.nombre} onClick={() => setGrande(false)}>
+        <div className="carta-grande" role="dialog" aria-modal="true" aria-label={carta.nombre} onClick={() => setGrande(false)}>
           <img src={carta.img} alt={carta.nombre} />
           <p>{carta.nombre}</p>
-          <span className="small">Toca para cerrar</span>
+          <button className="btn white small" autoFocus onClick={() => setGrande(false)}>Cerrar</button>
         </div>,
         document.body,
       )}

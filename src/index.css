@@ -1,10 +1,11 @@
+@import '@fontsource-variable/nunito/wght.css';
 :root {
   --bg: #fffaf6;
   --card: #ffffff;
   --text: #2a2440;
   --muted: #6b6580;
   --line: #efe7e0;
-  --primary: #6c5ce7;
+  --primary: #5b4cd6;
   --primary-soft: #ece8ff;
   --peach: #ffe4d6;
   --mint: #daf3e6;
@@ -12,14 +13,14 @@
   --sky: #ddefff;
   --butter: #fff1c2;
   --coral: #e8603c;
-  --green: #1f8a5b;
+  --green: #17744b;
   --sun: #f5b82e;
   --gold: #d9a520;
   --radius: 22px;
   --shadow: 0 6px 24px rgba(60, 40, 120, 0.08);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  font-family: 'Nunito', ui-rounded, system-ui, -apple-system, sans-serif;
+  font-family: 'Nunito Variable', 'Nunito', ui-rounded, system-ui, -apple-system, sans-serif;
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
@@ -191,7 +192,7 @@ p { margin: 0; }
 
 .plan { position: relative; border-radius: 24px; padding: 20px; }
 .plan.destacado { border: 3px solid var(--gold); }
-.plan .badge { position: absolute; top: -12px; right: 16px; background: var(--gold); color: #fff; font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 999px; }
+.plan .badge { position: absolute; top: -12px; right: 16px; background: var(--gold); color: var(--text); font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 999px; }
 .plan ul { margin: 12px 0 16px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .plan li::before { content: '✓ '; color: var(--green); font-weight: 900; }
 .precio { font-size: 30px; font-weight: 900; }
@@ -224,3 +225,10 @@ p { margin: 0; }
 .punto::before { content: '•'; position: absolute; left: 4px; color: var(--primary); font-weight: 900; }
 
 .input.codigo { text-align: center; font-size: 30px; letter-spacing: 10px; font-weight: 800; }
+
+.aviso-cookies { position: fixed; left: 12px; right: 12px; bottom: calc(96px + var(--safe-bottom)); z-index: 50; max-width: 456px; margin: 0 auto; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 14px 16px; display: flex; gap: 12px; align-items: center; font-size: 14px; }
+.legal-links { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: 14px; }
+.texto-legal ul { padding-left: 20px; margin: 6px 0; }
+.texto-legal li { margin: 4px 0; }
+.texto-legal h2 { margin-top: 22px; margin-bottom: 6px; }
+.texto-legal p { margin: 6px 0; }

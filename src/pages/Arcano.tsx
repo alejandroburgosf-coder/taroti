@@ -132,6 +132,7 @@ export default function Arcano() {
         </section>
       )}
 
+      <p className="small muted center">Tu Arcano es una guía de reflexión. No predice el futuro ni sustituye el consejo de un médico, psicólogo o asesor.</p>
       <button className="btn ghost small" style={{ alignSelf: 'center' }} onClick={() => { localStorage.removeItem(CLAVE); setFecha(null) }}>Calcular otra fecha</button>
     </main>
   )

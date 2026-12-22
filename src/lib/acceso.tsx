@@ -17,6 +17,7 @@ type Acceso = {
   verificar: (email: string, codigo: string) => Promise<string | null>
   recargar: () => Promise<number>
   salir: () => Promise<void>
+  borrarMiCuenta: () => Promise<void>
 }
 
 const Ctx = createContext<Acceso | null>(null)
@@ -79,6 +80,12 @@ export function AccesoProvider({ children }: { children: ReactNode }) {
     await supabase?.auth.signOut()
   }, [])
 
+  const borrarMiCuenta = useCallback(async () => {
+    if (!supabase) return
+    await supabase.rpc('borrar_mi_cuenta')
+    await supabase.auth.signOut()
+  }, [])
+
   const v = useMemo<Acceso>(
     () => ({
       servidor: !!supabase,
@@ -89,8 +96,9 @@ export function AccesoProvider({ children }: { children: ReactNode }) {
       verificar,
       recargar,
       salir,
+      borrarMiCuenta,
     }),
-    [sesion, nivel, enviarCodigo, verificar, recargar, salir],
+    [sesion, nivel, enviarCodigo, verificar, recargar, salir, borrarMiCuenta],
   )
   return <Ctx.Provider value={v}>{children}</Ctx.Provider>
 }
@@ -130,11 +138,12 @@ export function useContenido<T>(id: string | null) {
   return { datos, cargando }
 }
 
-export async function guardarPerfilServidor(nombre: string, intereses: string[]) {
+export async function guardarPerfilServidor(nombre: string, intereses: string[], aceptaCorreos: boolean) {
   if (!supabase) return
   const { data } = await supabase.auth.getUser()
   if (!data.user) return
-  await supabase.from('perfiles').upsert({ id: data.user.id, nombre, intereses })
+  const ahora = new Date().toISOString()
+  await supabase.from('perfiles').upsert({ id: data.user.id, nombre, intereses, acepta_correos: aceptaCorreos, acepto_terminos: ahora, mayor_de_edad: true })
 }
 
 export async function leerPerfilServidor() {

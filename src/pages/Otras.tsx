@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { HojaInstalar, useInstalar } from '../components/Instalar'
 import { Cabecera, EnlaceExterno } from '../components/Marco'
-import { CURSOS, ENLACES, MEDITACIONES, PLANES } from '../config'
+import { CURSOS, ENLACES, HOTMART_COMPRAS, MEDITACIONES, PLANES } from '../config'
+import { EnlacesLegales } from './Legal'
 import { useEstado } from '../lib/estado'
 import { useAcceso } from '../lib/acceso'
 import { YaTengoElPlan } from '../components/Acceso'
@@ -91,6 +92,7 @@ export function Meditaciones() {
           <p className="small" style={{ flex: 1 }}><strong>Incluidas en el Círculo Consciente (33 USD/mes).</strong> Si ya eres del Círculo, toca una y entra con tu correo.</p>
         </section>
       )}
+      <p className="small muted">Las meditaciones te acompañan a relajarte. No sustituyen un tratamiento médico ni psicológico.</p>
       {MEDITACIONES.map((m) => (
         <button key={m.id} onClick={() => abrir(m.id)} className="card row" style={{ color: 'inherit', background: m.color, border: 'none', textAlign: 'left', width: '100%', font: 'inherit', cursor: 'pointer' }} aria-label={activo ? m.nombre : `${m.nombre}. Bloqueada: incluida en el Círculo Consciente`}>
           <span style={{ width: 64, flex: 'none', position: 'relative' }} aria-hidden="true">
@@ -106,8 +108,9 @@ export function Meditaciones() {
         </button>
       ))}
       {elegida && (
-        <div className="velo" role="presentation" onClick={() => { setElegida(null); setPidiendo(false) }}>
-          <div className="hoja stack" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Meditación bloqueada">
+        <div className="velo" role="presentation" onClick={() => { setElegida(null); setPidiendo(false) }} onKeyDown={(e) => { if (e.key === 'Escape') { setElegida(null); setPidiendo(false) } }}>
+          <div className="hoja stack" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Meditación bloqueada">
+            <button className="btn ghost small" style={{ alignSelf: 'flex-end' }} onClick={() => { setElegida(null); setPidiendo(false) }} aria-label="Cerrar" autoFocus>✕</button>
             <p style={{ fontSize: 40, textAlign: 'center' }} aria-hidden="true">🔒</p>
             <h2 className="center">{MEDITACIONES.find((m) => m.id === elegida)?.nombre}</h2>
             {!pidiendo ? (
@@ -155,15 +158,27 @@ export function Planes() {
           )}
         </section>
       ))}
+      <section className="card stack small" style={{ gap: 6 }}>
+        <p>• Precios en dólares (USD). Tu banco puede cobrar en tu moneda con su cambio. En algunos países Hotmart suma impuestos: verás el total antes de pagar.</p>
+        <p>• El Círculo y la Familia se renuevan solos cada mes. Cancelas cuando quieras, sin permanencia.</p>
+        <p>• El Aquelarre es un pago por 6 meses de acompañamiento.</p>
+        <p>• Garantía de 7 días: si no te convence, te devolvemos el dinero.</p>
+      </section>
       {correo && <p className="small center">Paga con tu mismo correo, <strong>{correo}</strong>: así tu plan se abre solo en la app.</p>}
-      <p className="small muted center">Pago seguro. Puedes cancelar el Círculo y la Familia Consciente cuando quieras.</p>
+      <p className="small muted center">Pago seguro con Hotmart. Al pagar aceptas los <Link to="/terminos">términos</Link> y la <Link to="/devoluciones">política de devoluciones</Link>.</p>
     </main>
   )
 }
 
 export function Perfil() {
   const { perfil, cerrarSesion, racha } = useEstado()
-  const { email, nivel, salir } = useAcceso()
+  const { email, nivel, salir, borrarMiCuenta } = useAcceso()
+  const [borrando, setBorrando] = useState(false)
+  async function borrarCuenta() {
+    await borrarMiCuenta()
+    Object.keys(localStorage).filter((k) => k.startsWith('taroti.')).forEach((k) => localStorage.removeItem(k))
+    cerrarSesion()
+  }
   const nombrePlan = ['Gratis', 'Círculo Consciente', 'Familia Consciente', 'Aquelarre Consciente'][nivel] ?? 'Gratis'
   const { puede, instalar, abierta, cerrar } = useInstalar()
   const nav = useNavigate()
@@ -181,9 +196,21 @@ export function Perfil() {
       </section>
       {puede && <button className="btn white block" onClick={instalar}>📲 Instalar Taroti en mi móvil</button>}
       <Link className="btn white block" to="/planes">Ver planes</Link>
-      <Link className="btn white block" to="/privacidad">Privacidad y condiciones</Link>
+      {nivel > 0 && <a className="btn white block" href={HOTMART_COMPRAS} target="_blank" rel="noopener noreferrer">Cancelar o gestionar mi plan</a>}
       <button className="btn white block" onClick={async () => { await salir(); cerrarSesion(); nav('/bienvenida', { replace: true }) }}>Cerrar sesión</button>
-      <p className="small muted center">¿Quieres borrar tus datos? Escríbenos desde la comunidad o responde a cualquier correo y los borramos.</p>
+      {!borrando ? (
+        <button className="btn ghost block" onClick={() => setBorrando(true)}>Borrar mi cuenta</button>
+      ) : (
+        <section className="card stack" role="alertdialog" aria-label="Borrar mi cuenta">
+          <h2>¿Borrar tu cuenta?</h2>
+          <p className="small">Borramos tu cuenta, tu perfil y todo lo guardado en este móvil. No se puede deshacer.</p>
+          {nivel > 0 && <p className="small"><strong>Ojo:</strong> esto no cancela tu plan en Hotmart. Cancélalo primero con el botón de arriba.</p>}
+          <p className="small">Para dejar de recibir correos, usa «darte de baja» al final de cualquier correo.</p>
+          <button className="btn block" style={{ background: '#c0392b' }} onClick={async () => { await borrarCuenta(); nav('/bienvenida', { replace: true }) }}>Sí, borrar todo</button>
+          <button className="btn white block" onClick={() => setBorrando(false)}>No, volver</button>
+        </section>
+      )}
+      <EnlacesLegales />
       {abierta && <HojaInstalar cerrar={cerrar} />}
     </main>
   )
@@ -225,27 +252,6 @@ export function Respira() {
         </p>
         {fase === 'fin' && <button className="btn" onClick={() => nav('/')}>Volver a Hoy</button>}
       </div>
-    </main>
-  )
-}
-
-export function Privacidad() {
-  const nav = useNavigate()
-  return (
-    <main className="app texto-legal">
-      <button className="btn ghost small" onClick={() => nav(-1)}>← Volver</button>
-      <h1 className="mt16">Privacidad y condiciones</h1>
-      <h2>Quién somos</h2>
-      <p>Taroti es la app de la Escuela Internacional de Tarot Consciente (EITC SPA), dirigida por Alejandro Burgos.</p>
-      <h2>Qué datos guardamos</h2>
-      <p>Tu nombre, tu correo y los temas que eliges. Los usamos para enviarte tu carta, consejos y novedades de la escuela. Puedes darte de baja en cualquier correo.</p>
-      <p>No vendemos tus datos a nadie.</p>
-      <h2>Para qué sirve Taroti</h2>
-      <p>Taroti es una herramienta de autoconocimiento y reflexión con el tarot. No predice el futuro y no sustituye a un profesional de la salud, legal o financiero.</p>
-      <h2>Pagos</h2>
-      <p>Los pagos se hacen en una página segura de la escuela. El Círculo y la Familia Consciente se pueden cancelar cuando quieras.</p>
-      <h2>Borrar tus datos</h2>
-      <p>Responde a cualquier correo de la escuela pidiendo que borremos tus datos y lo hacemos.</p>
     </main>
   )
 }

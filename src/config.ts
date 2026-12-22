@@ -16,6 +16,21 @@ export const ENLACES = {
   },
 }
 
+// Datos legales de la empresa (se muestran en Privacidad y Términos). Si un dato está vacío, no se muestra.
+export const EMPRESA = {
+  razonSocial: 'EITC SPA',
+  marca: 'Escuela Internacional de Tarot Consciente',
+  rut: '',
+  direccion: '',
+  pais: 'Chile',
+  correo: '',
+  actualizado: '22 de diciembre de 2026',
+  garantiaDias: 7,
+}
+
+// Zona de compras de Hotmart: ahí cada persona cancela su suscripción o pide el reembolso
+export const HOTMART_COMPRAS = 'https://consumer.hotmart.com'
+
 export type Plan = 'gratis' | 'circulo' | 'familia' | 'aquelarre'
 
 export const PLANES: {
@@ -72,7 +87,7 @@ export const SUPABASE = { url: '', clave: '' }
 
 // Meditaciones guiadas por Alejandro (Círculo, 33 USD). El vídeo vive en el servidor, no aquí.
 export const MEDITACIONES: { id: string; nombre: string; desc: string; minutos: number; color: string; emoji: string; serie: string }[] = [
-  { id: 'antiestres', nombre: 'Meditación Antiestrés', desc: 'Baja la ansiedad y vuelve a la calma', minutos: 21, color: 'var(--mint)', emoji: '🌿', serie: 'Calma' },
+  { id: 'antiestres', nombre: 'Meditación Antiestrés', desc: 'Suelta la tensión y vuelve a la calma', minutos: 21, color: 'var(--mint)', emoji: '🌿', serie: 'Calma' },
   { id: 'conecta', nombre: 'Conecta con tu guía', desc: 'Encuentra tu ancla antes de sacar una carta', minutos: 15, color: 'var(--lilac)', emoji: '✨', serie: 'Intuición' },
   { id: 'sanando', nombre: 'Sanando mi pareja actual', desc: 'Para mirar tu relación con amor y sin culpas', minutos: 12, color: 'var(--peach)', emoji: '💞', serie: 'Pareja' },
   { id: 'ex', nombre: 'Liberando a los ex', desc: 'Suelta lo que quedó pendiente y recupera tu energía', minutos: 9, color: 'var(--sky)', emoji: '🕊️', serie: 'Pareja' },

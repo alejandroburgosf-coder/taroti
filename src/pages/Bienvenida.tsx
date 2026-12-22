@@ -16,13 +16,14 @@ export default function Bienvenida() {
   const [email, setEmail] = useState('')
   const [intereses, setIntereses] = useState<string[]>([])
   const [acepto, setAcepto] = useState(false)
+  const [correos, setCorreos] = useState(false)
   const [enviando, setEnviando] = useState(false)
 
   async function terminar() {
     setEnviando(true)
     const perfil = { nombre: nombre.trim(), email: emailCuenta ?? email.trim().toLowerCase(), intereses, plan: 'gratis' as const, creado: new Date().toISOString() }
     try {
-      if (ENLACES.altaWebhook) {
+      if (ENLACES.altaWebhook && correos) {
         // Alta en GHL: flujo «App Taroti · Alta» (disparador Inbound Webhook)
         const datos = new URLSearchParams({
           first_name: perfil.nombre,
@@ -32,7 +33,7 @@ export default function Bienvenida() {
         })
         await fetch(ENLACES.altaWebhook, { method: 'POST', mode: 'no-cors', body: datos })
       }
-      await guardarPerfilServidor(perfil.nombre, intereses)
+      await guardarPerfilServidor(perfil.nombre, intereses, correos)
     } catch {
       /* si falla el registro, la persona entra igual */
     }
@@ -52,7 +53,7 @@ export default function Bienvenida() {
         <div className="stack mt24">
           <button className="btn block" onClick={() => setPaso(1)}>Empezar gratis</button>
           <button className="btn ghost block" onClick={() => setPaso('entrar')}>Ya tengo cuenta</button>
-          <p className="muted small">Más de 60.000 personas ya aprenden tarot consciente con Alejandro.</p>
+          <p className="muted small">Con Alejandro Burgos y la Escuela Internacional de Tarot Consciente.</p>
         </div>
       </main>
     )
@@ -74,8 +75,12 @@ export default function Bienvenida() {
           <input className="input" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tucorreo@ejemplo.com" />
         </label>
         <label className="row small" style={{ alignItems: 'flex-start' }}>
-          <input type="checkbox" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} style={{ width: 22, height: 22, marginTop: 2 }} />
-          <span className="muted">Acepto recibir mi carta y consejos por correo, y la <Link to="/privacidad">política de privacidad</Link>.</span>
+          <input type="checkbox" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} style={{ width: 22, height: 22, marginTop: 2, flex: 'none' }} />
+          <span>Tengo 18 años o más y acepto los <Link to="/terminos">términos</Link> y la <Link to="/privacidad">política de privacidad</Link>. <span className="muted">(Obligatorio)</span></span>
+        </label>
+        <label className="row small" style={{ alignItems: 'flex-start' }}>
+          <input type="checkbox" checked={correos} onChange={(e) => setCorreos(e.target.checked)} style={{ width: 22, height: 22, marginTop: 2, flex: 'none' }} />
+          <span>Quiero recibir mi carta, consejos y novedades de la escuela por correo. <span className="muted">(Opcional. Te das de baja cuando quieras.)</span></span>
         </label>
         <button className="btn block mt8" disabled={!ok} onClick={() => setPaso(servidor && !emailCuenta ? 'codigo' : 2)}>Seguir</button>
       </main>
@@ -115,7 +120,7 @@ export default function Bienvenida() {
     <main className="app stack" style={{ paddingBottom: 40 }}>
       <button className="btn ghost small" style={{ alignSelf: 'flex-start' }} onClick={() => setPaso(1)}>← Volver</button>
       <h1 className="mt8">{nombre.trim()}, ¿en qué te gustaría que te acompañe?</h1>
-      <p className="muted">Puedes elegir varias.</p>
+      <p className="muted">Puedes elegir varias, o ninguna.</p>
       <div className="row wrap">
         {INTERESES.map((i) => {
           const on = intereses.includes(i)

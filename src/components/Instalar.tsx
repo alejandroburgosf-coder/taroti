@@ -40,6 +40,11 @@ export function useInstalar() {
 
 export function HojaInstalar({ cerrar }: { cerrar: () => void }) {
   const iphone = esIphone()
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && cerrar()
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [cerrar])
   return (
     <div className="velo" onClick={cerrar} role="dialog" aria-modal="true" aria-label="Instalar Taroti">
       <div className="hoja stack" onClick={(e) => e.stopPropagation()}>

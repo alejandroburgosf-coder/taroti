@@ -34,6 +34,9 @@ create table public.perfiles (
   id         uuid primary key references auth.users (id) on delete cascade,
   nombre     text,
   intereses  text[] not null default '{}',
+  acepta_correos   boolean not null default false,
+  acepto_terminos  timestamptz,
+  mayor_de_edad    boolean not null default false,
   creado     timestamptz not null default now()
 );
 
@@ -81,3 +84,15 @@ create policy "contenido de mi plan" on public.contenido
 -- productos_hotmart y eventos_hotmart: solo el servidor (service role)
 
 revoke execute on function public.mi_nivel() from anon;
+
+-- Cada persona puede borrar su cuenta desde la app (su perfil se borra con ella).
+-- Los registros de pago (accesos) se guardan por obligación legal.
+create function public.borrar_mi_cuenta() returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then return; end if;
+  delete from auth.users where id = auth.uid();
+end
+$$;
+revoke execute on function public.borrar_mi_cuenta() from anon, public;
+grant execute on function public.borrar_mi_cuenta() to authenticated;
