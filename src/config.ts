@@ -38,7 +38,7 @@ export const PLANES: {
   },
   {
     id: 'biblioteca',
-    nombre: 'Biblioteca Consciente',
+    nombre: 'Familia Consciente',
     precio: '97 USD',
     periodo: 'al mes',
     color: 'var(--sky)',

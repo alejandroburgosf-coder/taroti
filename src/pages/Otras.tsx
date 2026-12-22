@@ -63,7 +63,7 @@ export function Aprender() {
           </EnlaceExterno>
         ))}
       </div>
-      <p className="small muted center">🔑 Incluido en la Biblioteca o el Aquelarre. Entra al portal con tu mismo correo.</p>
+      <p className="small muted center">🔑 Incluido en la Familia Consciente o el Aquelarre. Entra al portal con tu mismo correo.</p>
     </main>
   )
 }
@@ -157,7 +157,7 @@ export function Planes() {
           )}
         </section>
       ))}
-      <p className="small muted center">Pago seguro. Puedes cancelar el Círculo y la Biblioteca cuando quieras.</p>
+      <p className="small muted center">Pago seguro. Puedes cancelar el Círculo y la Familia Consciente cuando quieras.</p>
     </main>
   )
 }
@@ -241,7 +241,7 @@ export function Privacidad() {
       <h2>Para qué sirve Taroti</h2>
       <p>Taroti es una herramienta de autoconocimiento y reflexión con el tarot. No predice el futuro y no sustituye a un profesional de la salud, legal o financiero.</p>
       <h2>Pagos</h2>
-      <p>Los pagos se hacen en una página segura de la escuela. El Círculo y la Biblioteca se pueden cancelar cuando quieras.</p>
+      <p>Los pagos se hacen en una página segura de la escuela. El Círculo y la Familia Consciente se pueden cancelar cuando quieras.</p>
       <h2>Borrar tus datos</h2>
       <p>Responde a cualquier correo de la escuela pidiendo que borremos tus datos y lo hacemos.</p>
     </main>
