@@ -23,7 +23,7 @@ export const EMPRESA = {
   rut: '78.243.885-9',
   direccion: 'Pasaje Tiahuanaco 122, América del Sur, Maipú, Región Metropolitana',
   pais: 'Chile',
-  correo: '',
+  correo: 'hola@aleburgos.com',
   actualizado: '22 de diciembre de 2026',
   garantiaDias: 7,
 }

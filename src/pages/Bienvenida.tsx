@@ -53,7 +53,7 @@ export default function Bienvenida() {
         <div className="stack mt24">
           <button className="btn block" onClick={() => setPaso(1)}>Empezar gratis</button>
           <button className="btn ghost block" onClick={() => setPaso('entrar')}>Ya tengo cuenta</button>
-          <p className="muted small">Con Alejandro Burgos y la Escuela Internacional de Tarot Consciente.</p>
+          <p className="muted small">Con Alejandro Burgos y una comunidad de más de 60.000 personas en Instagram.</p>
         </div>
       </main>
     )
