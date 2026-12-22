@@ -109,10 +109,10 @@ export default function Hoy() {
       </Link>
 
       <section className="grid2">
-        <EnlaceExterno href={ENLACES.regalo} className="tile" style={{ background: 'var(--peach)' }}>
+        <Link to="/arcano" className="tile" style={{ background: 'var(--peach)' }}>
           <span className="emoji" aria-hidden="true">🎁</span>
           <span>Tu regalo: descubre tu Arcano Personal</span>
-        </EnlaceExterno>
+        </Link>
         <EnlaceExterno href={ENLACES.directo.url} className="tile" style={{ background: 'var(--sky)' }}>
           <span className="emoji" aria-hidden="true">🎥</span>
           <span>{ENLACES.directo.titulo}<br /><span className="small muted">{ENLACES.directo.cuando}</span></span>

@@ -213,3 +213,12 @@ p { margin: 0; }
 .redondo.grande { width: 78px; height: 78px; background: var(--primary); color: #fff; font-size: 26px; box-shadow: 0 10px 24px rgba(108,92,231,.35); }
 .redondo:disabled { opacity: .5; }
 .barra { width: 100%; accent-color: var(--primary); }
+
+/* Lectura del Arcano del Alma */
+.lectura p { line-height: 1.6; }
+.lectura summary { cursor: pointer; font-weight: 900; font-size: 18px; list-style: none; }
+.lectura summary::after { content: '⌄'; float: right; color: var(--primary); }
+.lectura[open] summary::after { content: '⌃'; }
+.frase-clave { font-weight: 800; font-style: italic; color: var(--primary); background: var(--primary-soft); padding: 12px 14px; border-radius: 14px; }
+.punto { padding-left: 18px; position: relative; }
+.punto::before { content: '•'; position: absolute; left: 4px; color: var(--primary); font-weight: 900; }

@@ -34,7 +34,7 @@ export const PLANES: {
     precio: '33 USD',
     periodo: 'al mes',
     color: 'var(--mint)',
-    incluye: ['Todas las meditaciones guiadas por Alejandro', 'Rituales de luna cada mes', 'Canal privado del Círculo', 'Regalos y talleres gratis'],
+    incluye: ['Todas las meditaciones guiadas por Alejandro', 'La lectura completa de tu Arcano del Alma y su ritual', 'Rituales de luna cada mes', 'Canal privado del Círculo', 'Regalos y talleres gratis'],
   },
   {
     id: 'biblioteca',
