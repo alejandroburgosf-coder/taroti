@@ -68,6 +68,7 @@ export function Aprender() {
 
 export function Meditaciones() {
   const nav = useNavigate()
+  const [elegida, setElegida] = useState<string | null>(null)
   return (
     <main className="app stack">
       <button className="btn ghost small" style={{ alignSelf: 'flex-start' }} onClick={() => nav(-1)}>← Volver</button>
@@ -76,21 +77,35 @@ export function Meditaciones() {
         <h1>Un momento para ti</h1>
         <p className="muted">Ponte cómodo o cómoda, usa auriculares y déjate guiar por la voz de Alejandro.</p>
       </header>
+      <section className="card row" style={{ background: '#fff', gap: 12 }}>
+        <span style={{ fontSize: 26 }} aria-hidden="true">🔒</span>
+        <p className="small" style={{ flex: 1 }}><strong>Incluidas en el Círculo Consciente (33 USD/mes).</strong> Si ya eres del Círculo, ábrelas en el portal con tu mismo correo.</p>
+      </section>
       {MEDITACIONES.map((m) => (
-        <EnlaceExterno key={m.id} href={ENLACES.portal} className="card row" style={{ textDecoration: 'none', color: 'inherit', background: m.color, border: 'none', textAlign: 'left', width: '100%' }}>
-          <span style={{ width: 54, height: 54, borderRadius: 18, background: '#fff', display: 'grid', placeItems: 'center', fontSize: 26, flex: 'none' }} aria-hidden="true">{m.emoji}</span>
+        <button key={m.id} onClick={() => setElegida(m.id)} className="card row" style={{ color: 'inherit', background: m.color, border: 'none', textAlign: 'left', width: '100%', font: 'inherit', cursor: 'pointer' }} aria-label={`${m.nombre}. Bloqueada: incluida en el Círculo Consciente`}>
+          <span style={{ width: 54, height: 54, borderRadius: 18, background: '#fff', display: 'grid', placeItems: 'center', fontSize: 26, flex: 'none', position: 'relative' }} aria-hidden="true">
+            {m.emoji}
+            <span style={{ position: 'absolute', right: -6, bottom: -6, width: 26, height: 26, borderRadius: 13, background: 'var(--primary)', display: 'grid', placeItems: 'center', fontSize: 13, border: '2px solid #fff' }}>🔒</span>
+          </span>
           <span style={{ flex: 1 }}>
             <span className="small muted" style={{ fontWeight: 800 }}>{m.serie} · {m.minutos} min</span><br />
             <strong>{m.nombre}</strong><br />
             <span className="small muted">{m.desc}</span>
           </span>
-          <span aria-hidden="true" style={{ fontSize: 22, color: 'var(--primary)' }}>▶</span>
-        </EnlaceExterno>
+          <span aria-hidden="true" style={{ fontSize: 18 }}>🔒</span>
+        </button>
       ))}
-      <section className="card center stack" style={{ background: '#fff' }}>
-        <p className="small muted">🔑 Incluidas en la Biblioteca y el Aquelarre. Se abren en el portal de la escuela: entra con tu mismo correo.</p>
-        <Link className="btn ghost" to="/planes">Ver planes</Link>
-      </section>
+      {elegida && (
+        <div className="velo" role="presentation" onClick={() => setElegida(null)}>
+          <div className="hoja stack" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Meditación bloqueada">
+            <p style={{ fontSize: 40, textAlign: 'center' }} aria-hidden="true">🔒</p>
+            <h2 className="center">{MEDITACIONES.find((m) => m.id === elegida)?.nombre}</h2>
+            <p className="center muted">Esta meditación es parte del <strong>Círculo Consciente</strong>: todas las meditaciones, rituales de luna y más por 33 USD al mes.</p>
+            <Link className="btn block" to="/planes">Unirme al Círculo</Link>
+            <EnlaceExterno href={ENLACES.portal} className="btn ghost block">Ya soy del Círculo: abrir</EnlaceExterno>
+          </div>
+        </div>
+      )}
     </main>
   )
 }

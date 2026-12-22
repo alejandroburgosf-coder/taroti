@@ -34,7 +34,7 @@ export const PLANES: {
     precio: '33 USD',
     periodo: 'al mes',
     color: 'var(--mint)',
-    incluye: ['Rituales de luna cada mes', 'Canal privado del Círculo', 'Regalos y talleres gratis'],
+    incluye: ['Todas las meditaciones guiadas por Alejandro', 'Rituales de luna cada mes', 'Canal privado del Círculo', 'Regalos y talleres gratis'],
   },
   {
     id: 'biblioteca',
@@ -42,7 +42,7 @@ export const PLANES: {
     precio: '97 USD',
     periodo: 'al mes',
     color: 'var(--sky)',
-    incluye: ['Todo el Círculo', 'Cursos Origen y Canal', 'Talleres de Pareja, Abundancia e Intuición', 'Meditaciones guiadas por Alejandro'],
+    incluye: ['Todo el Círculo', 'Cursos Origen y Canal', 'Talleres de Pareja, Abundancia e Intuición'],
     nota: 'Sin acompañamiento de Alejandro',
   },
   {
@@ -66,8 +66,9 @@ export const CURSOS: { id: string; nombre: string; desc: string; color: string; 
   { id: 'intuicion', nombre: 'Intuición', desc: 'Aprende a escucharte', color: 'var(--lilac)', emoji: '🔮', planes: ['biblioteca', 'aquelarre'] },
 ]
 
-// Meditaciones guiadas por Alejandro. Todas con plan: el portal de GHL comprueba el acceso.
+// Meditaciones guiadas por Alejandro. Todas en el Círculo (33 USD): el portal de GHL comprueba el acceso.
 export const MEDITACIONES: { id: string; nombre: string; desc: string; minutos: number; color: string; emoji: string; serie: string }[] = [
+  { id: 'antiestres', nombre: 'Meditación Antiestrés', desc: 'Baja la ansiedad y vuelve a la calma', minutos: 21, color: 'var(--mint)', emoji: '🌿', serie: 'Calma' },
   { id: 'conecta', nombre: 'Conecta con tu guía', desc: 'Encuentra tu ancla antes de sacar una carta', minutos: 15, color: 'var(--lilac)', emoji: '✨', serie: 'Intuición' },
   { id: 'sanando', nombre: 'Sanando mi pareja actual', desc: 'Para mirar tu relación con amor y sin culpas', minutos: 12, color: 'var(--peach)', emoji: '💞', serie: 'Pareja' },
   { id: 'ex', nombre: 'Liberando a los ex', desc: 'Suelta lo que quedó pendiente y recupera tu energía', minutos: 9, color: 'var(--sky)', emoji: '🕊️', serie: 'Pareja' },

@@ -97,7 +97,7 @@ export default function Hoy() {
 
       <Link to="/meditaciones" className="card row" style={{ textDecoration: 'none', color: 'inherit', background: 'var(--sky)', border: 'none' }}>
         <span style={{ fontSize: 30 }} aria-hidden="true">🧘</span>
-        <span style={{ flex: 1 }}><strong>Medita con Alejandro</strong><br /><span className="small muted">Meditaciones guiadas de 9 a 15 minutos</span></span>
+        <span style={{ flex: 1 }}><strong>Medita con Alejandro</strong><br /><span className="small muted">Meditaciones guiadas · 🔒 Círculo</span></span>
         <span aria-hidden="true" style={{ fontWeight: 900, color: 'var(--primary)' }}>›</span>
       </Link>
 
