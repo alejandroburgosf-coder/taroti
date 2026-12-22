@@ -25,3 +25,9 @@ dist-ssr
 
 # Local Netlify folder
 .netlify
+
+# Contenido de pago y secretos: nunca a GitHub
+supabase/seed.sql
+supabase/.temp
+supabase/functions/.env
+.env*.local

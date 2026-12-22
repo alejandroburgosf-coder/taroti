@@ -4,7 +4,8 @@ import { HojaInstalar, useInstalar } from '../components/Instalar'
 import { Cabecera, EnlaceExterno } from '../components/Marco'
 import { CURSOS, ENLACES, MEDITACIONES, PLANES } from '../config'
 import { useEstado } from '../lib/estado'
-import { useCirculo } from '../lib/circulo'
+import { useAcceso } from '../lib/acceso'
+import { YaTengoElPlan } from '../components/Acceso'
 import { Portada } from '../components/Portada'
 
 
@@ -70,19 +71,12 @@ export function Aprender() {
 
 export function Meditaciones() {
   const nav = useNavigate()
-  const { activo, activar } = useCirculo()
+  const { perfil } = useEstado()
+  const { tiene } = useAcceso()
+  const activo = tiene('circulo')
   const [elegida, setElegida] = useState<string | null>(null)
   const [pidiendo, setPidiendo] = useState(false)
-  const [codigo, setCodigo] = useState('')
-  const [error, setError] = useState('')
   const abrir = (id: string) => (activo ? nav(`/meditacion/${id}`) : setElegida(id))
-  const probar = async () => {
-    if (await activar(codigo)) {
-      const id = elegida
-      setElegida(null)
-      if (id) nav(`/meditacion/${id}`)
-    } else setError('Ese código no es correcto. Revisa el correo del Círculo.')
-  }
   return (
     <main className="app stack">
       <button className="btn ghost small" style={{ alignSelf: 'flex-start' }} onClick={() => nav(-1)}>← Volver</button>
@@ -94,7 +88,7 @@ export function Meditaciones() {
       {!activo && (
         <section className="card row" style={{ background: '#fff', gap: 12 }}>
           <span style={{ fontSize: 26 }} aria-hidden="true">🔒</span>
-          <p className="small" style={{ flex: 1 }}><strong>Incluidas en el Círculo Consciente (33 USD/mes).</strong> Si ya eres del Círculo, toca una y escribe tu código.</p>
+          <p className="small" style={{ flex: 1 }}><strong>Incluidas en el Círculo Consciente (33 USD/mes).</strong> Si ya eres del Círculo, toca una y entra con tu correo.</p>
         </section>
       )}
       {MEDITACIONES.map((m) => (
@@ -112,7 +106,7 @@ export function Meditaciones() {
         </button>
       ))}
       {elegida && (
-        <div className="velo" role="presentation" onClick={() => { setElegida(null); setPidiendo(false); setError('') }}>
+        <div className="velo" role="presentation" onClick={() => { setElegida(null); setPidiendo(false) }}>
           <div className="hoja stack" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Meditación bloqueada">
             <p style={{ fontSize: 40, textAlign: 'center' }} aria-hidden="true">🔒</p>
             <h2 className="center">{MEDITACIONES.find((m) => m.id === elegida)?.nombre}</h2>
@@ -123,12 +117,7 @@ export function Meditaciones() {
                 <button className="btn ghost block" onClick={() => setPidiendo(true)}>Ya soy del Círculo</button>
               </>
             ) : (
-              <>
-                <p className="center muted">Escribe el código que te llegó en el correo de bienvenida del Círculo.</p>
-                <input className="input" value={codigo} onChange={(e) => { setCodigo(e.target.value); setError('') }} placeholder="Tu código" autoCapitalize="characters" autoComplete="off" aria-label="Código del Círculo" onKeyDown={(e) => e.key === 'Enter' && probar()} />
-                {error && <p className="small center" style={{ color: 'var(--red, #c0392b)' }}>{error}</p>}
-                <button className="btn block" onClick={probar} disabled={!codigo.trim()}>Abrir</button>
-              </>
+              <YaTengoElPlan plan="circulo" emailPerfil={perfil?.email} alAbrir={() => { const id = elegida; setElegida(null); setPidiendo(false); nav(`/meditacion/${id}`) }} />
             )}
           </div>
         </div>
@@ -139,6 +128,15 @@ export function Meditaciones() {
 
 export function Planes() {
   const { perfil } = useEstado()
+  const { email } = useAcceso()
+  const correo = email ?? perfil?.email ?? ''
+  const enlace = (base: string) => {
+    if (!base) return ''
+    const q = new URLSearchParams()
+    if (correo) q.set('email', correo)
+    if (perfil?.nombre) q.set('name', perfil.nombre)
+    return base + (base.includes('?') ? '&' : '?') + q.toString()
+  }
   return (
     <main className="app stack">
       <Cabecera titulo="Elige tu camino" sub="Planes" />
@@ -151,12 +149,13 @@ export function Planes() {
           <ul>{p.incluye.map((x) => <li key={x}>{x}</li>)}</ul>
           {p.nota && <p className="small muted" style={{ marginTop: -6, marginBottom: 12 }}>{p.nota}</p>}
           {(
-            <EnlaceExterno href={ENLACES.checkout[p.id] ? ENLACES.checkout[p.id] + (perfil?.email ? `?email=${encodeURIComponent(perfil.email)}` : '') : ''} className="btn block">
+            <EnlaceExterno href={enlace(ENLACES.checkout[p.id])} className="btn block">
               Elegir {p.nombre.split(' ')[0]}
             </EnlaceExterno>
           )}
         </section>
       ))}
+      {correo && <p className="small center">Paga con tu mismo correo, <strong>{correo}</strong>: así tu plan se abre solo en la app.</p>}
       <p className="small muted center">Pago seguro. Puedes cancelar el Círculo y la Familia Consciente cuando quieras.</p>
     </main>
   )
@@ -164,6 +163,8 @@ export function Planes() {
 
 export function Perfil() {
   const { perfil, cerrarSesion, racha } = useEstado()
+  const { email, nivel, salir } = useAcceso()
+  const nombrePlan = ['Gratis', 'Círculo Consciente', 'Familia Consciente', 'Aquelarre Consciente'][nivel] ?? 'Gratis'
   const { puede, instalar, abierta, cerrar } = useInstalar()
   const nav = useNavigate()
   return (
@@ -176,11 +177,12 @@ export function Perfil() {
       </div>
       <section className="card stack">
         <div className="row between"><span className="muted">Días seguidos</span><strong>🔥 {racha.dias}</strong></div>
+        <div className="row between"><span className="muted">Tu plan</span><strong>{email ? nombrePlan : 'Gratis'}</strong></div>
       </section>
       {puede && <button className="btn white block" onClick={instalar}>📲 Instalar Taroti en mi móvil</button>}
       <Link className="btn white block" to="/planes">Ver planes</Link>
       <Link className="btn white block" to="/privacidad">Privacidad y condiciones</Link>
-      <button className="btn white block" onClick={() => { cerrarSesion(); nav('/bienvenida', { replace: true }) }}>Cerrar sesión</button>
+      <button className="btn white block" onClick={async () => { await salir(); cerrarSesion(); nav('/bienvenida', { replace: true }) }}>Cerrar sesión</button>
       <p className="small muted center">¿Quieres borrar tus datos? Escríbenos desde la comunidad o responde a cualquier correo y los borramos.</p>
       {abierta && <HojaInstalar cerrar={cerrar} />}
     </main>

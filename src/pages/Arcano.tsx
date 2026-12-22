@@ -1,10 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CARTAS } from '../data/cartas'
-import { useCirculo } from '../lib/circulo'
+import { YaTengoElPlan } from '../components/Acceso'
+import INTROS from '../data/arcanos-intro.json'
+import { useAcceso, useContenido } from '../lib/acceso'
+import { useEstado } from '../lib/estado'
 
 type Bloque = { t: 'p' | 'li' | 'frase' | 'h'; x: string }
-type Lectura = { numero: number; nombre: string; secciones: { titulo: string; bloques: Bloque[] }[] }
+type Seccion = { titulo: string; bloques: Bloque[] }
+type Intro = { numero: number; nombre: string; intro: Seccion; titulos: string[] }
 
 const CLAVE = 'taroti.nacimiento'
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
@@ -27,20 +31,17 @@ function Texto({ b }: { b: Bloque }) {
 
 export default function Arcano() {
   const nav = useNavigate()
-  const { activo, activar } = useCirculo()
+  const { perfil } = useEstado()
+  const { tiene } = useAcceso()
+  const activo = tiene('circulo')
   const [pidiendo, setPidiendo] = useState(false)
-  const [codigo, setCodigo] = useState('')
-  const [error, setError] = useState('')
   const guardada = localStorage.getItem(CLAVE)
   const [fecha, setFecha] = useState<{ d: number; m: number; a: number } | null>(guardada ? JSON.parse(guardada) : null)
   const [d, setD] = useState('')
   const [m, setM] = useState('')
   const [a, setA] = useState('')
-  const [lecturas, setLecturas] = useState<Lectura[] | null>(null)
-
-  useEffect(() => {
-    import('../data/arcanos-alma.json').then((x) => setLecturas(x.default as Lectura[]))
-  }, [])
+  const numero = fecha ? arcanoDelAlma(fecha.d, fecha.m, fecha.a) : null
+  const { datos: completa, cargando } = useContenido<{ secciones: Seccion[] }>(numero && activo ? `arcano-${numero}` : null)
 
   const anioActual = new Date().getFullYear()
   const valida = Number(d) >= 1 && Number(d) <= 31 && Number(m) >= 1 && Number(a) >= 1900 && Number(a) <= anioActual
@@ -79,10 +80,10 @@ export default function Arcano() {
     )
   }
 
-  const numero = arcanoDelAlma(fecha.d, fecha.m, fecha.a)
+  if (numero === null) return null
   const carta = CARTAS[numero === 22 ? 0 : numero]
-  const lectura = lecturas?.find((l) => l.numero === numero)
-  const [intro, ...resto] = lectura?.secciones ?? []
+  const lectura = (INTROS as Intro[]).find((l) => l.numero === numero)
+  const intro = lectura?.intro
 
   return (
     <main className="app stack">
@@ -100,7 +101,9 @@ export default function Arcano() {
       )}
 
       {activo ? (
-        resto.map((s) => (
+        !completa ? (
+          <p className="muted center">{cargando ? 'Abriendo tu lectura completa…' : 'No pudimos abrir tu lectura. Revisa tu internet.'}</p>
+        ) : completa.secciones.map((s) => (
           <details key={s.titulo} className="card lectura">
             <summary><span aria-hidden="true">{ICONO[s.titulo]}</span> {s.titulo}</summary>
             <div className="stack" style={{ gap: 12, marginTop: 12 }}>
@@ -112,10 +115,10 @@ export default function Arcano() {
         <section className="card stack" style={{ background: '#fff', gap: 12 }}>
           <h2>Tu lectura completa</h2>
           <p className="muted">Profundiza en tu arcano con la lectura completa de Alejandro y tu ritual personal.</p>
-          {resto.map((s) => (
-            <div key={s.titulo} className="row" style={{ gap: 10, padding: '10px 12px', borderRadius: 14, background: 'var(--bg-soft, #f6f3ff)' }}>
-              <span aria-hidden="true">{ICONO[s.titulo]}</span>
-              <strong style={{ flex: 1 }}>{s.titulo}</strong>
+          {(lectura?.titulos ?? []).map((t) => (
+            <div key={t} className="row" style={{ gap: 10, padding: '10px 12px', borderRadius: 14, background: 'var(--bg-soft, #f6f3ff)' }}>
+              <span aria-hidden="true">{ICONO[t]}</span>
+              <strong style={{ flex: 1 }}>{t}</strong>
               <span aria-hidden="true">🔒</span>
             </div>
           ))}
@@ -124,11 +127,7 @@ export default function Arcano() {
           {!pidiendo ? (
             <button className="btn ghost block" onClick={() => setPidiendo(true)}>Ya soy del Círculo</button>
           ) : (
-            <>
-              <input className="input" value={codigo} onChange={(e) => { setCodigo(e.target.value); setError('') }} placeholder="Tu código del Círculo" autoCapitalize="characters" autoComplete="off" aria-label="Código del Círculo" />
-              {error && <p className="small center" style={{ color: '#c0392b' }}>{error}</p>}
-              <button className="btn ghost block" disabled={!codigo.trim()} onClick={async () => { if (!(await activar(codigo))) setError('Ese código no es correcto. Revisa el correo del Círculo.') }}>Abrir mi lectura</button>
-            </>
+            <YaTengoElPlan plan="circulo" emailPerfil={perfil?.email} alAbrir={() => setPidiendo(false)} />
           )}
         </section>
       )}

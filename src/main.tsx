@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import './index.css'
 import { Nav, Toasts } from './components/Marco'
+import { AccesoProvider } from './lib/acceso'
 import { EstadoProvider, useEstado } from './lib/estado'
 import Bienvenida from './pages/Bienvenida'
 import Hoy from './pages/Hoy'
@@ -45,9 +46,11 @@ function Rutas() {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <EstadoProvider>
-        <Rutas />
-      </EstadoProvider>
+      <AccesoProvider>
+        <EstadoProvider>
+          <Rutas />
+        </EstadoProvider>
+      </AccesoProvider>
     </BrowserRouter>
   </StrictMode>,
 )

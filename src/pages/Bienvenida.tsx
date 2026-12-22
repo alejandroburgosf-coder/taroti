@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ENLACES, INTERESES } from '../config'
+import { EntrarConCorreo } from '../components/Acceso'
+import { guardarPerfilServidor, leerPerfilServidor, supabase, useAcceso } from '../lib/acceso'
 import { useEstado } from '../lib/estado'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -8,7 +10,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 export default function Bienvenida() {
   const { guardarPerfil } = useEstado()
   const nav = useNavigate()
-  const [paso, setPaso] = useState(0)
+  const { servidor, email: emailCuenta } = useAcceso()
+  const [paso, setPaso] = useState<0 | 1 | 2 | 'codigo' | 'entrar'>(0)
   const [nombre, setNombre] = useState('')
   const [email, setEmail] = useState('')
   const [intereses, setIntereses] = useState<string[]>([])
@@ -17,7 +20,7 @@ export default function Bienvenida() {
 
   async function terminar() {
     setEnviando(true)
-    const perfil = { nombre: nombre.trim(), email: email.trim().toLowerCase(), intereses, plan: 'gratis' as const, creado: new Date().toISOString() }
+    const perfil = { nombre: nombre.trim(), email: emailCuenta ?? email.trim().toLowerCase(), intereses, plan: 'gratis' as const, creado: new Date().toISOString() }
     try {
       if (ENLACES.altaWebhook) {
         // Alta en GHL: flujo «App Taroti · Alta» (disparador Inbound Webhook)
@@ -29,6 +32,7 @@ export default function Bienvenida() {
         })
         await fetch(ENLACES.altaWebhook, { method: 'POST', mode: 'no-cors', body: datos })
       }
+      await guardarPerfilServidor(perfil.nombre, intereses)
     } catch {
       /* si falla el registro, la persona entra igual */
     }
@@ -47,6 +51,7 @@ export default function Bienvenida() {
         <p className="muted" style={{ fontSize: 18 }}>Tu carta del día, un consejo y una familia que te acompaña.</p>
         <div className="stack mt24">
           <button className="btn block" onClick={() => setPaso(1)}>Empezar gratis</button>
+          <button className="btn ghost block" onClick={() => setPaso('entrar')}>Ya tengo cuenta</button>
           <p className="muted small">Más de 60.000 personas ya aprenden tarot consciente con Alejandro.</p>
         </div>
       </main>
@@ -72,7 +77,36 @@ export default function Bienvenida() {
           <input type="checkbox" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} style={{ width: 22, height: 22, marginTop: 2 }} />
           <span className="muted">Acepto recibir mi carta y consejos por correo, y la <Link to="/privacidad">política de privacidad</Link>.</span>
         </label>
-        <button className="btn block mt8" disabled={!ok} onClick={() => setPaso(2)}>Seguir</button>
+        <button className="btn block mt8" disabled={!ok} onClick={() => setPaso(servidor && !emailCuenta ? 'codigo' : 2)}>Seguir</button>
+      </main>
+    )
+  }
+
+  if (paso === 'codigo') {
+    return (
+      <main className="app stack" style={{ paddingBottom: 40 }}>
+        <button className="btn ghost small" style={{ alignSelf: 'flex-start' }} onClick={() => setPaso(1)}>← Volver</button>
+        <h1 className="mt8">Confirma tu correo</h1>
+        <p className="muted">Así tu cuenta y tus planes te siguen en cualquier móvil.</p>
+        <EntrarConCorreo emailInicial={email.trim()} nombre={nombre.trim()} alEntrar={() => setPaso(2)} />
+      </main>
+    )
+  }
+
+  if (paso === 'entrar') {
+    return (
+      <main className="app stack" style={{ paddingBottom: 40 }}>
+        <button className="btn ghost small" style={{ alignSelf: 'flex-start' }} onClick={() => setPaso(0)}>← Volver</button>
+        <h1 className="mt8">Hola de nuevo 💜</h1>
+        <p className="muted">Escribe tu correo y te enviamos un código para entrar.</p>
+        <EntrarConCorreo alEntrar={async () => {
+          const p = await leerPerfilServidor()
+          const { data } = await supabase!.auth.getUser()
+          const correo = data.user?.email ?? ''
+          if (!p?.nombre) { setEmail(correo); setPaso(1); return }
+          guardarPerfil({ nombre: p.nombre, email: correo, intereses: p.intereses ?? [], plan: 'gratis', creado: new Date().toISOString() })
+          nav('/', { replace: true })
+        }} />
       </main>
     )
   }

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Portada } from '../components/Portada'
 import { MEDITACIONES } from '../config'
-import { useCirculo } from '../lib/circulo'
+import { useAcceso, useContenido } from '../lib/acceso'
 
 function reloj(s: number) {
   const m = Math.floor(s / 60)
@@ -13,8 +13,11 @@ function reloj(s: number) {
 export default function Meditacion() {
   const { id } = useParams()
   const nav = useNavigate()
-  const { activo } = useCirculo()
+  const { tiene } = useAcceso()
+  const activo = tiene('circulo')
   const m = MEDITACIONES.find((x) => x.id === id)
+  const { datos, cargando } = useContenido<{ vimeo: string }>(m && activo ? `med-${m.id}` : null)
+  const vimeo = datos?.vimeo ?? ''
   const marco = useRef<HTMLIFrameElement>(null)
   const player = useRef<Player | null>(null)
   const [sonando, setSonando] = useState(false)
@@ -23,7 +26,7 @@ export default function Meditacion() {
   const [total, setTotal] = useState((m?.minutos ?? 0) * 60)
 
   useEffect(() => {
-    if (!marco.current || !m?.vimeo) return
+    if (!marco.current || !vimeo) return
     const p = new Player(marco.current)
     player.current = p
     p.ready().then(() => setListo(true))
@@ -38,7 +41,7 @@ export default function Meditacion() {
     return () => {
       p.destroy().catch(() => {})
     }
-  }, [m?.vimeo])
+  }, [vimeo])
 
   if (!m) return <Navigate to="/meditaciones" replace />
   if (!activo) return <Navigate to="/meditaciones" replace />
@@ -66,10 +69,10 @@ export default function Meditacion() {
 
       <div style={{ position: 'relative' }}>
         <Portada serie={m.serie} emoji={m.emoji} grande />
-        {m.vimeo && (
+        {vimeo && (
           <iframe
             ref={marco}
-            src={`https://player.vimeo.com/video/${m.vimeo}?title=0&byline=0&portrait=0&controls=0&dnt=1&playsinline=1`}
+            src={`https://player.vimeo.com/video/${vimeo}?title=0&byline=0&portrait=0&controls=0&dnt=1&playsinline=1`}
             allow="autoplay; fullscreen"
             title={m.nombre}
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, opacity: 0.01, borderRadius: 28 }}
@@ -83,7 +86,7 @@ export default function Meditacion() {
         <p className="muted">{m.desc}</p>
       </header>
 
-      {m.vimeo ? (
+      {vimeo ? (
         <section className="stack" style={{ gap: 10 }}>
           <input type="range" min={0} max={Math.max(1, Math.floor(total))} value={Math.floor(t)} onChange={ir} aria-label="Avance de la meditación" className="barra" />
           <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -100,7 +103,7 @@ export default function Meditacion() {
           <p className="small muted center">Usa auriculares y busca un lugar tranquilo.</p>
         </section>
       ) : (
-        <p className="card center muted">Muy pronto disponible.</p>
+        <p className="card center muted">{cargando || !datos ? 'Preparando tu meditación…' : 'Muy pronto disponible.'}</p>
       )}
     </main>
   )
