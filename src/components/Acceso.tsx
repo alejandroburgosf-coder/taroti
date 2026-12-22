@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Plan } from '../config'
-import { useAcceso } from '../lib/acceso'
+import { supabase, useAcceso } from '../lib/acceso'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -17,6 +17,18 @@ export function EntrarConCorreo({ emailInicial = '', nombre, alEntrar, boton = '
   const [codigo, setCodigo] = useState('')
   const [error, setError] = useState('')
   const [ocupado, setOcupado] = useState(false)
+  const [conClave, setConClave] = useState(false)
+  const [clave, setClave] = useState('')
+
+  async function entrarConClave() {
+    if (!supabase) return
+    setOcupado(true)
+    setError('')
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password: clave })
+    setOcupado(false)
+    if (error) setError('Correo o contraseña incorrectos.')
+    else alEntrar()
+  }
 
   async function pedir() {
     setOcupado(true)
@@ -35,6 +47,19 @@ export function EntrarConCorreo({ emailInicial = '', nombre, alEntrar, boton = '
     else alEntrar()
   }
 
+  // Entrada con contraseña: solo para cuentas de revisión (Hotmart). Las alumnas entran con código.
+  if (conClave) {
+    return (
+      <div className="stack" style={{ gap: 10 }}>
+        <input className="input" type="email" autoComplete="username" value={email} onChange={(e) => { setEmail(e.target.value); setError('') }} placeholder="Correo" aria-label="Correo" />
+        <input className="input" type="password" autoComplete="current-password" value={clave} onChange={(e) => { setClave(e.target.value); setError('') }} placeholder="Contraseña" aria-label="Contraseña" onKeyDown={(e) => e.key === 'Enter' && entrarConClave()} />
+        {error && <p className="small center" style={{ color: '#c0392b' }}>{error}</p>}
+        <button className="btn block" disabled={!EMAIL.test(email.trim()) || !clave || ocupado} onClick={entrarConClave}>{ocupado ? 'Entrando…' : 'Entrar'}</button>
+        <button className="btn ghost small" style={{ alignSelf: 'center' }} onClick={() => { setConClave(false); setError('') }}>Entrar con código</button>
+      </div>
+    )
+  }
+
   if (!enviado) {
     return (
       <div className="stack" style={{ gap: 10 }}>
@@ -44,6 +69,7 @@ export function EntrarConCorreo({ emailInicial = '', nombre, alEntrar, boton = '
         </label>
         {error && <p className="small center" style={{ color: '#c0392b' }}>{error}</p>}
         <button className="btn block" disabled={!EMAIL.test(email.trim()) || ocupado} onClick={pedir}>{ocupado ? 'Enviando…' : boton}</button>
+        <button className="small muted" style={{ alignSelf: 'center', background: 'none', border: 0, textDecoration: 'underline', padding: 8 }} onClick={() => setConClave(true)}>Entrar con contraseña</button>
       </div>
     )
   }
