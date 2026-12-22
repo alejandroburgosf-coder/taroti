@@ -5,6 +5,7 @@ export type Carta = {
   palo: 'mayor' | 'copas' | 'oros' | 'espadas' | 'bastos'
   mensaje: string
   pregunta: string
+  img: string
 }
 
 const mayores: [string, string, string, string][] = [
@@ -56,9 +57,17 @@ const rangos: [string, string, string][] = [
   ['Rey', 'Lidera con calma y responsabilidad', '¿Dónde puedes tomar el mando con serenidad?'],
 ]
 
+const FOTOS_MAYORES = [
+  'loco', 'mago', 'sacerdotisa', 'emperatriz', 'emperador', 'hierofante', 'enamorados', 'carro',
+  'justicia', 'ermitano', 'rueda', 'fuerza', 'colgado', 'muerte', 'templanza', 'diablo',
+  'torre', 'estrella', 'luna', 'sol', 'juicio', 'mundo',
+]
+const FOTOS_RANGOS = ['as', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'paje', 'caballero', 'reina', 'rey']
+const foto = (n: string) => `/cartas/${n}.webp`
+
 export const CARTAS: Carta[] = [
   ...mayores.map(([nombre, numero, mensaje, pregunta], i) => ({
-    id: i, nombre, numero, palo: 'mayor' as const, mensaje, pregunta,
+    id: i, nombre, numero, palo: 'mayor' as const, mensaje, pregunta, img: foto(FOTOS_MAYORES[i]),
   })),
   ...(Object.keys(palos) as (keyof typeof palos)[]).flatMap((p, pi) =>
     rangos.map(([rango, sentido, pregunta], ri) => ({
@@ -68,6 +77,7 @@ export const CARTAS: Carta[] = [
       palo: p,
       mensaje: `${sentido} ${palos[p].tema}. Recíbelo con calma.`,
       pregunta,
+      img: foto(`${FOTOS_RANGOS[ri]}-${p}`),
     })),
   ),
 ]

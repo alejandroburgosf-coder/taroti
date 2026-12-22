@@ -48,7 +48,7 @@ export default function Hoy() {
       </section>
 
       <section id="carta" className="card" style={{ background: 'var(--lilac)', border: 'none' }} aria-labelledby="cdd">
-        <p className="label">Carta del día</p>
+        <p className="label">Carta del día · {new Date().toLocaleDateString('es', { day: 'numeric', month: 'long' })}</p>
         <div className="row mt8" style={{ alignItems: 'flex-start', gap: 16 }}>
           <div style={{ width: 130, flex: 'none' }}>
             <Carta carta={carta} girada={hoy.carta} onGirar={hoy.carta ? undefined : () => marcar('carta')} etiqueta="tu carta del día" />

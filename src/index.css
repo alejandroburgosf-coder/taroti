@@ -128,6 +128,16 @@ p { margin: 0; }
 }
 .carta .dorso { background: linear-gradient(160deg, #8d7ff0, #6c5ce7); border: 5px solid #fff; }
 .carta .frente { transform: rotateY(180deg); background: #fff; border: 5px solid #fff; padding: 12px; text-align: center; gap: 6px; }
+.carta .frente.foto { padding: 0; border: 4px solid #fff; background: #fff; }
+.frente.foto img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 12px; }
+.carta-grande {
+  position: fixed; inset: 0; z-index: 100; background: rgba(40, 30, 80, .55); backdrop-filter: blur(6px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; color: #fff;
+  animation: aparecer .25s ease;
+}
+.carta-grande img { max-width: min(82vw, 380px); max-height: 72vh; border-radius: 16px; border: 5px solid #fff; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+.carta-grande p { font-weight: 900; font-size: 22px; }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
 .frente .num { font-weight: 900; color: var(--primary); font-size: 15px; }
 .frente .nom { font-weight: 900; font-size: 17px; line-height: 1.15; }
 .frente .simbolo { font-size: 44px; flex: 1; display: flex; align-items: center; }

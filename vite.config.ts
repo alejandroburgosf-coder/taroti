@@ -30,6 +30,11 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
         runtimeCaching: [
           {
+            urlPattern: ({ url }) => url.pathname.startsWith('/cartas/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'cartas', expiration: { maxEntries: 90, maxAgeSeconds: 60 * 60 * 24 * 365 } },
+          },
+          {
             urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com',
             handler: 'CacheFirst',
             options: { cacheName: 'fuentes', expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 } },

@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Carta as TCarta } from '../data/cartas'
 
 const SIMBOLO: Record<TCarta['palo'], string> = {
@@ -27,24 +29,41 @@ export function Dorso() {
 }
 
 export function Carta({ carta, girada, onGirar, etiqueta }: { carta: TCarta; girada: boolean; onGirar?: () => void; etiqueta?: string }) {
+  const [grande, setGrande] = useState(false)
+  const [fallo, setFallo] = useState(false)
+  const pulsar = girada ? () => setGrande(true) : onGirar
   return (
     <div className="carta-wrap">
       <button
         className={'carta' + (girada ? ' girada' : '')}
-        onClick={onGirar}
-        aria-label={girada ? `${carta.nombre}` : `Toca para descubrir ${etiqueta ?? 'tu carta'}`}
-        disabled={!onGirar}
-        style={{ cursor: onGirar && !girada ? 'pointer' : 'default' }}
+        onClick={pulsar}
+        aria-label={girada ? `${carta.nombre}. Toca para verla en grande` : `Toca para descubrir ${etiqueta ?? 'tu carta'}`}
+        disabled={!pulsar}
+        style={{ cursor: pulsar ? 'pointer' : 'default' }}
       >
         <div className="cara dorso">
           <Dorso />
         </div>
-        <div className={'cara frente ' + carta.palo}>
-          <span className="num">{carta.numero}</span>
-          <span className="simbolo" aria-hidden="true">{SIMBOLO[carta.palo]}</span>
-          <span className="nom">{carta.nombre}</span>
-        </div>
+        {fallo ? (
+          <div className={'cara frente ' + carta.palo}>
+            <span className="num">{carta.numero}</span>
+            <span className="simbolo" aria-hidden="true">{SIMBOLO[carta.palo]}</span>
+            <span className="nom">{carta.nombre}</span>
+          </div>
+        ) : (
+          <div className="cara frente foto">
+            <img src={carta.img} alt={carta.nombre} decoding="async" onError={() => setFallo(true)} />
+          </div>
+        )}
       </button>
+      {grande && !fallo && createPortal(
+        <div className="carta-grande" role="dialog" aria-label={carta.nombre} onClick={() => setGrande(false)}>
+          <img src={carta.img} alt={carta.nombre} />
+          <p>{carta.nombre}</p>
+          <span className="small">Toca para cerrar</span>
+        </div>,
+        document.body,
+      )}
     </div>
   )
 }
