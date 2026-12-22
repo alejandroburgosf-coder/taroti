@@ -83,7 +83,11 @@ export const CURSOS: { id: string; nombre: string; desc: string; color: string; 
 
 // Servidor de cuentas (Supabase). La dirección y la clave pública se pueden ver sin problema:
 // lo que protege el contenido son las reglas de la base de datos.
-export const SUPABASE = { url: '', clave: '' }
+export const SUPABASE = {
+  url: 'https://placopgynhltjjogecwo.supabase.co',
+  // Clave pública (publishable): está hecha para ir en la app. La seguridad la da RLS.
+  clave: 'sb_publishable_j0l1VLSelJCuKSCiJJ4ulA_IDCRujFb',
+}
 
 // Meditaciones guiadas por Alejandro (Círculo, 33 USD). El vídeo vive en el servidor, no aquí.
 export const MEDITACIONES: { id: string; nombre: string; desc: string; minutos: number; color: string; emoji: string; serie: string }[] = [
