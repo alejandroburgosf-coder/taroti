@@ -202,3 +202,7 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.profundiza summary { cursor: pointer; font-weight: 800; color: var(--primary); font-size: 14px; }
+.profundiza[open] summary { margin-bottom: 6px; }
+.profundiza p + p { margin-top: 6px; }

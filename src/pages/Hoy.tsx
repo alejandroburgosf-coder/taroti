@@ -57,8 +57,14 @@ export default function Hoy() {
             {hoy.carta ? (
               <>
                 <h2 id="cdd">{carta.nombre}</h2>
+                <p className="small" style={{ fontWeight: 800, color: 'var(--muted)' }}>{carta.esencia}</p>
                 <p>{carta.mensaje}</p>
                 <p className="small" style={{ fontWeight: 800, color: 'var(--primary)' }}>{carta.pregunta}</p>
+                <details className="profundiza">
+                  <summary>Profundizar</summary>
+                  <p className="small"><strong>Te invita a integrar:</strong> {carta.invita}</p>
+                  <p className="small"><strong>Su sombra:</strong> {carta.sombra}</p>
+                </details>
               </>
             ) : (
               <>
@@ -91,6 +97,7 @@ export default function Hoy() {
           <div className="stack" style={{ gap: 6 }}>
             <h3>{verSemana ? semana.nombre : 'La energía de tu semana'}</h3>
             <p className="small">{verSemana ? semana.mensaje : 'Toca la carta para ver qué te acompaña estos días.'}</p>
+            {verSemana && <p className="small" style={{ fontWeight: 800, color: 'var(--primary)' }}>{semana.pregunta}</p>}
           </div>
         </div>
       </section>
