@@ -17,7 +17,7 @@ function saludo() {
 export default function Hoy() {
   const { perfil, hoy, marcar } = useEstado()
   const carta = cartaDelDia()
-  const semana = cartaDeLaSemana()
+  const [semana] = useState(() => cartaDeLaSemana())
   const consejo = consejoDelDia()
   const [verSemana, setVerSemana] = useState(false)
   const { puede, instalar, abierta, cerrar } = useInstalar()
@@ -57,6 +57,7 @@ export default function Hoy() {
             {hoy.carta ? (
               <>
                 <h2 id="cdd">{carta.nombre}</h2>
+                <p className="small muted">La suma de hoy: {new Date().getDate()} + {new Date().getMonth() + 1} + {new Date().getFullYear()} → {carta.numero === '0' ? 'XXII' : carta.numero}</p>
                 <p className="small" style={{ fontWeight: 800, color: 'var(--muted)' }}>{carta.esencia}</p>
                 <p>{carta.mensaje}</p>
                 <p className="small" style={{ fontWeight: 800, color: 'var(--primary)' }}>{carta.pregunta}</p>

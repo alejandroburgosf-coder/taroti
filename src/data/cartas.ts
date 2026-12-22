@@ -87,13 +87,29 @@ export function lunes(d = new Date()) {
   return fechaClave(x)
 }
 
-export function cartaDelDia(d = new Date()) {
-  return CARTAS[hash('dia' + fechaClave(d)) % CARTAS.length]
+// Arcano de una fecha: día + mes + año, y se suman las cifras hasta que quede 22 o menos (22 = El Loco).
+export function arcanoDelAlma(dia: number, mes: number, anio: number) {
+  let n = dia + mes + anio
+  while (n > 22) n = String(n).split('').reduce((a, c) => a + Number(c), 0)
+  return n === 0 ? 22 : n
 }
 
+// Carta del día: el arcano que sale de sumar la fecha completa de hoy. Es la misma para todo el mundo.
+export function cartaDelDia(d = new Date()) {
+  const n = arcanoDelAlma(d.getDate(), d.getMonth() + 1, d.getFullYear())
+  return CARTAS[n === 22 ? 0 : n]
+}
+
+// Carta de la semana: cada persona saca un Arcano Mayor al azar. Se queda con ella hasta el lunes siguiente.
 export function cartaDeLaSemana(d = new Date()) {
-  // la carta de la semana siempre es un Arcano Mayor
-  return CARTAS[hash('semana' + lunes(d)) % 22]
+  const semana = lunes(d)
+  try {
+    const g = JSON.parse(localStorage.getItem('taroti.carta-semana') || 'null')
+    if (g && g.semana === semana && g.id >= 0 && g.id < 22) return CARTAS[g.id]
+  } catch { /* se saca otra */ }
+  const id = crypto.getRandomValues(new Uint32Array(1))[0] % 22
+  localStorage.setItem('taroti.carta-semana', JSON.stringify({ semana, id }))
+  return CARTAS[id]
 }
 
 export function consejoDelDia(d = new Date()) {

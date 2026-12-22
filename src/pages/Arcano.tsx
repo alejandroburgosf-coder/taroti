@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { CARTAS } from '../data/cartas'
+import { CARTAS, arcanoDelAlma } from '../data/cartas'
 import { YaTengoElPlan } from '../components/Acceso'
 import INTROS from '../data/arcanos-intro.json'
 import { useAcceso, useContenido } from '../lib/acceso'
@@ -14,13 +14,6 @@ const CLAVE = 'taroti.nacimiento'
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 const ROMANOS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI', 'XXII']
 const ICONO: Record<string, string> = { Amor: '❤️', 'Dinero y propósito': '💸', Salud: '🌿', 'Tus desafíos': '🧭', 'Tu ritual': '🕯️' }
-
-// Arcano del Alma: día + mes + año, y se suman las cifras hasta que quede 22 o menos (22 = El Loco).
-export function arcanoDelAlma(dia: number, mes: number, anio: number) {
-  let n = dia + mes + anio
-  while (n > 22) n = String(n).split('').reduce((a, c) => a + Number(c), 0)
-  return n === 0 ? 22 : n
-}
 
 function Texto({ b }: { b: Bloque }) {
   if (b.t === 'frase') return <p className="frase-clave">{b.x}</p>
