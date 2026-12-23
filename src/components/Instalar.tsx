@@ -82,6 +82,18 @@ export function useInstalar() {
   return { puede, nativo, hecha, instalar, abierta, cerrar: () => setAbierta(false) }
 }
 
+const ico = { width: 20, height: 20, verticalAlign: '-4px', display: 'inline-block', margin: '0 2px' } as const
+const trazo = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+function IconoCompartir() {
+  return <svg viewBox="0 0 24 24" style={ico} aria-label="icono compartir"><g {...trazo}><path d="M8 9H6.5A1.5 1.5 0 0 0 5 10.5v9A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 17.5 9H16" /><path d="M12 3v12M8.5 6.5 12 3l3.5 3.5" /></g></svg>
+}
+function IconoAnadir() {
+  return <svg viewBox="0 0 24 24" style={ico} aria-label="icono añadir"><g {...trazo}><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M12 8.5v7M8.5 12h7" /></g></svg>
+}
+function IconoPuntos() {
+  return <svg viewBox="0 0 24 24" style={ico} aria-label="tres puntos"><g fill="currentColor"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></g></svg>
+}
+
 const Paso = ({ n, children }: { n: number; children: React.ReactNode }) => (
   <div className="paso"><b>{n}</b><p>{children}</p></div>
 )
@@ -105,23 +117,25 @@ export function PasosInstalar() {
 
   if (esIphone()) {
     const nav = navegadorIphone()
-    if (nav === 'safari') {
-      return (
-        <>
-          <Paso n={1}>Toca el botón <strong>Compartir</strong> <span aria-hidden="true">⬆️</span>. Está abajo; en los iPhone nuevos, dentro de los <strong>tres puntos ···</strong>.</Paso>
-          <Paso n={2}>Baja y elige <strong>«Añadir a pantalla de inicio»</strong>.</Paso>
-          <Paso n={3}>Toca <strong>Añadir</strong>.</Paso>
-          <Paso n={4}>Abre <strong>Taroti</strong> desde tu pantalla de inicio y sigue allí.</Paso>
-          <p className="muted small">¿No ves «Añadir a pantalla de inicio»? Si abajo hay una brújula 🧭, tócala primero para pasar a Safari.</p>
-        </>
-      )
-    }
+    const otro = nav === 'safari' ? null : (
+      <div className="card stack small mt16" style={{ gap: 8 }}>
+        <p><strong>¿No lo encuentras?</strong> Ábrelo en Safari, ahí siempre está:</p>
+        <button className="btn white block" onClick={abrirEnNavegador}>Abrir en Safari</button>
+      </div>
+    )
     return (
       <>
-        <Paso n={1}>Toca el botón <strong>Compartir</strong> <span aria-hidden="true">⬆️</span>{nav === 'chrome' ? <> arriba, a la derecha de la dirección</> : <> del navegador</>}.</Paso>
-        <Paso n={2}>Elige <strong>«Añadir a pantalla de inicio»</strong>. Si no aparece, toca <strong>«Más»</strong> o baja un poco.</Paso>
-        <Paso n={3}>Toca <strong>Añadir</strong>.</Paso>
-        <Paso n={4}>Abre <strong>Taroti</strong> desde tu pantalla de inicio y sigue allí.</Paso>
+        {nav === 'safari' ? (
+          <Paso n={1}>Abajo a la derecha, toca los <strong>tres puntos</strong> <IconoPuntos />. Luego toca <strong>Compartir</strong> <IconoCompartir />.<br /><span className="muted small">En iPhone más antiguos el botón <IconoCompartir /> está directamente abajo, en el centro.</span></Paso>
+        ) : nav === 'chrome' ? (
+          <Paso n={1}>Busca este dibujo <IconoCompartir /> (un cuadrado con una flecha hacia arriba). Está <strong>en la barra de la dirección</strong> (taroti.aleburgos.com), a la derecha. Tócalo.<br /><span className="muted small">¿No lo ves? Toca los <strong>tres puntos</strong> <IconoPuntos /> (abajo o arriba a la derecha) y elige <strong>Compartir</strong>.</span></Paso>
+        ) : (
+          <Paso n={1}>Toca los <strong>tres puntos</strong> <IconoPuntos /> o las <strong>tres rayas ≡</strong> del navegador y elige <strong>Compartir</strong> <IconoCompartir />.</Paso>
+        )}
+        <Paso n={2}>Sube una lista. <strong>Desliza el dedo hacia arriba</strong> en esa lista hasta ver <strong>«Añadir a pantalla de inicio»</strong> <IconoAnadir />. Tócalo.<br /><span className="muted small">Si no está, al final de la lista toca <strong>«Editar acciones»</strong> y actívalo.</span></Paso>
+        <Paso n={3}>Arriba a la derecha toca <strong>Añadir</strong>.</Paso>
+        <Paso n={4}>Sal del navegador. En tu pantalla de inicio verás <strong>Taroti</strong>: ábrela desde ahí.</Paso>
+        {otro}
       </>
     )
   }
