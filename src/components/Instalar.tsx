@@ -117,25 +117,16 @@ export function PasosInstalar() {
 
   if (esIphone()) {
     const nav = navegadorIphone()
-    const otro = nav === 'safari' ? null : (
-      <div className="card stack small mt16" style={{ gap: 8 }}>
-        <p><strong>¿No lo encuentras?</strong> Ábrelo en Safari, ahí siempre está:</p>
-        <button className="btn white block" onClick={abrirEnNavegador}>Abrir en Safari</button>
-      </div>
-    )
     return (
       <>
-        {nav === 'safari' ? (
-          <Paso n={1}>Abajo a la derecha, toca los <strong>tres puntos</strong> <IconoPuntos />. Luego toca <strong>Compartir</strong> <IconoCompartir />.<br /><span className="muted small">En iPhone más antiguos el botón <IconoCompartir /> está directamente abajo, en el centro.</span></Paso>
-        ) : nav === 'chrome' ? (
-          <Paso n={1}>Busca este dibujo <IconoCompartir /> (un cuadrado con una flecha hacia arriba). Está <strong>en la barra de la dirección</strong> (taroti.aleburgos.com), a la derecha. Tócalo.<br /><span className="muted small">¿No lo ves? Toca los <strong>tres puntos</strong> <IconoPuntos /> (abajo o arriba a la derecha) y elige <strong>Compartir</strong>.</span></Paso>
-        ) : (
-          <Paso n={1}>Toca los <strong>tres puntos</strong> <IconoPuntos /> o las <strong>tres rayas ≡</strong> del navegador y elige <strong>Compartir</strong> <IconoCompartir />.</Paso>
-        )}
-        <Paso n={2}>Sube una lista. <strong>Desliza el dedo hacia arriba</strong> en esa lista hasta ver <strong>«Añadir a pantalla de inicio»</strong> <IconoAnadir />. Tócalo.<br /><span className="muted small">Si no está, al final de la lista toca <strong>«Editar acciones»</strong> y actívalo.</span></Paso>
-        <Paso n={3}>Arriba a la derecha toca <strong>Añadir</strong>.</Paso>
-        <Paso n={4}>Sal del navegador. En tu pantalla de inicio verás <strong>Taroti</strong>: ábrela desde ahí.</Paso>
-        {otro}
+        <Paso n={1}>{nav === 'safari' ? <>Toca <IconoPuntos /> abajo y luego <IconoCompartir /></> : <>Toca <IconoCompartir /> junto a la dirección</>}</Paso>
+        <Paso n={2}>Sube la lista y toca <IconoAnadir /> <strong>Añadir a inicio</strong></Paso>
+        <Paso n={3}>Toca <strong>Añadir</strong></Paso>
+        <details className="small muted mt8">
+          <summary>¿No lo encuentras?</summary>
+          <p className="mt8">Busca <IconoCompartir /> dentro de los tres puntos <IconoPuntos />.</p>
+          {nav !== 'safari' && <button className="btn white block mt8" onClick={abrirEnNavegador}>Abrir en Safari</button>}
+        </details>
       </>
     )
   }
