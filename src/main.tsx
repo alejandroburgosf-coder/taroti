@@ -1,4 +1,4 @@
-import { StrictMode, type ReactNode } from 'react'
+import { StrictMode, useEffect, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import './index.css'
@@ -21,6 +21,8 @@ function ConCuenta({ children }: { children: ReactNode }) {
 function Rutas() {
   const { perfil } = useEstado()
   const loc = useLocation()
+  // Cada pantalla nueva empieza arriba (antes Planes se abría a media página, en el Aquelarre)
+  useEffect(() => { window.scrollTo(0, 0) }, [loc.pathname])
   const sinNav = ['/bienvenida', '/respira', '/privacidad', '/terminos', '/devoluciones', '/cookies', '/creditos'].includes(loc.pathname)
   return (
     <>
