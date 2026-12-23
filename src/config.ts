@@ -10,8 +10,10 @@ export const ENLACES = {
   directo: { titulo: 'Directo con Alejandro', cuando: 'Jueves · 19:00 (España)', url: '' },
   instagram: 'https://www.instagram.com/tarotconsciente.oficial/',
   checkout: {
-    circulo: '',
-    familia: '',
+    // Hotmart (se abren DENTRO de la app). Producto Círculo 9378530, Familia 9384752.
+    circulo: 'https://pay.hotmart.com/U109129328B',
+    familia: 'https://pay.hotmart.com/Q109137242Q',
+    // Aquelarre = Formación Completa: se paga por Stripe (Stripe no deja incrustarse, abre aparte)
     aquelarre: '',
   },
 }

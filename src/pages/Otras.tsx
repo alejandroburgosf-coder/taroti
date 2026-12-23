@@ -8,6 +8,7 @@ import { useEstado } from '../lib/estado'
 import { useAcceso } from '../lib/acceso'
 import { YaTengoElPlan } from '../components/Acceso'
 import { Portada } from '../components/Portada'
+import { PagoDentro } from '../components/Pago'
 
 
 export function Familia() {
@@ -140,8 +141,11 @@ export function Planes() {
     if (perfil?.nombre) q.set('name', perfil.nombre)
     return base + (base.includes('?') ? '&' : '?') + q.toString()
   }
+  const [pagando, setPagando] = useState<{ url: string; titulo: string } | null>(null)
+  const dentro = (u: string) => u.startsWith('https://pay.hotmart.com/')
   return (
     <main className="app stack">
+      {pagando && <PagoDentro url={pagando.url} titulo={pagando.titulo} cerrar={() => setPagando(null)} />}
       <Cabecera titulo="Elige tu camino" sub="Planes" />
       <p className="muted">La app es gratis para siempre. Si quieres ir más hondo, aquí tienes tres caminos.</p>
       {PLANES.map((p) => (
@@ -151,7 +155,11 @@ export function Planes() {
           <p className="mt8"><span className="precio">{p.precio}</span> <span className="muted">{p.periodo}</span></p>
           <ul>{p.incluye.map((x) => <li key={x}>{x}</li>)}</ul>
           {p.nota && <p className="small muted" style={{ marginTop: -6, marginBottom: 12 }}>{p.nota}</p>}
-          {(
+          {dentro(ENLACES.checkout[p.id]) ? (
+            <button className="btn block" onClick={() => setPagando({ url: enlace(ENLACES.checkout[p.id]), titulo: p.nombre })}>
+              Elegir {p.nombre.split(' ')[0]}
+            </button>
+          ) : (
             <EnlaceExterno href={enlace(ENLACES.checkout[p.id])} className="btn block">
               Elegir {p.nombre.split(' ')[0]}
             </EnlaceExterno>
