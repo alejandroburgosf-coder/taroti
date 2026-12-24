@@ -5,11 +5,13 @@ import { supabase, useAcceso } from '../lib/acceso'
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 // Entrar con el correo: Taroti envía un código de 6 números y la persona lo escribe.
-export function EntrarConCorreo({ emailInicial = '', nombre, alEntrar, boton = 'Enviarme el código' }: {
+export function EntrarConCorreo({ emailInicial = '', nombre, alEntrar, boton = 'Enviarme el código', conContrasena = false }: {
   emailInicial?: string
   nombre?: string
   alEntrar: () => void
   boton?: string
+  // Solo en «Ya tengo cuenta»: la contraseña es para las cuentas de revisión de Hotmart
+  conContrasena?: boolean
 }) {
   const { enviarCodigo, verificar } = useAcceso()
   const [email, setEmail] = useState(emailInicial)
@@ -69,7 +71,7 @@ export function EntrarConCorreo({ emailInicial = '', nombre, alEntrar, boton = '
         </label>
         {error && <p className="small center" style={{ color: '#c0392b' }}>{error}</p>}
         <button className="btn block" disabled={!EMAIL.test(email.trim()) || ocupado} onClick={pedir}>{ocupado ? 'Enviando…' : boton}</button>
-        <button className="small muted" style={{ alignSelf: 'center', background: 'none', border: 0, textDecoration: 'underline', padding: 8 }} onClick={() => setConClave(true)}>Entrar con contraseña</button>
+        {conContrasena && <button className="small muted" style={{ alignSelf: 'center', background: 'none', border: 0, textDecoration: 'underline', padding: 8 }} onClick={() => setConClave(true)}>Entrar con contraseña</button>}
       </div>
     )
   }

@@ -36,6 +36,8 @@ export default function Bienvenida() {
         await fetch(ENLACES.altaWebhook, { method: 'POST', mode: 'no-cors', body: datos })
       }
       await guardarPerfilServidor(perfil.nombre, intereses, correos)
+      // Alta en GHL desde el servidor (función «alta»): solo si aceptó correos
+      if (correos && supabase) await supabase.functions.invoke('alta').catch(() => {})
     } catch {
       /* si falla el registro, la persona entra igual */
     }
@@ -108,7 +110,7 @@ export default function Bienvenida() {
         <button className="btn ghost small" style={{ alignSelf: 'flex-start' }} onClick={() => setPaso(0)}>← Volver</button>
         <h1 className="mt8">Hola de nuevo 💜</h1>
         <p className="muted">Escribe tu correo y te enviamos un código para entrar.</p>
-        <EntrarConCorreo alEntrar={async () => {
+        <EntrarConCorreo conContrasena alEntrar={async () => {
           const p = await leerPerfilServidor()
           const { data } = await supabase!.auth.getUser()
           const correo = data.user?.email ?? ''

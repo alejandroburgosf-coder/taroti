@@ -69,7 +69,7 @@ export function Aprender() {
           </button>
         ))}
       </div>
-      <p className="small muted center">🔑 Incluido en tu plan. Todo se ve dentro de Taroti.</p>
+      <p className="small muted center">🔑 Los cursos llegan muy pronto a Taroti.</p>
     </main>
   )
 }
@@ -150,15 +150,19 @@ export function Planes() {
     <main className="app stack">
       {pagando && <PagoDentro url={pagando.url} titulo={pagando.titulo} cerrar={() => setPagando(null)} />}
       <Cabecera titulo="Elige tu camino" sub="Planes" />
-      <p className="muted">La app es gratis para siempre. Si quieres ir más hondo, aquí tienes tres caminos.</p>
-      {PLANES.map((p) => (
+      <p className="muted">La app es gratis para siempre. Si quieres ir más hondo, aquí tienes tus caminos.</p>
+      {PLANES.filter((p) => !p.oculto).map((p) => (
         <section key={p.id} className={'plan' + (p.destacado ? ' destacado' : '')} style={{ background: p.color }}>
           {p.destacado && <span className="badge">Con Alejandro</span>}
           <h2>{p.nombre}</h2>
           <p className="mt8"><span className="precio">{p.precio}</span> <span className="muted">{p.periodo}</span></p>
           <ul>{p.incluye.map((x) => <li key={x}>{x}</li>)}</ul>
           {p.nota && <p className="small muted" style={{ marginTop: -6, marginBottom: 12 }}>{p.nota}</p>}
-          {dentro(ENLACES.checkout[p.id]) ? (
+          {!ENLACES.checkout[p.id] && p.id === 'aquelarre' ? (
+            <EnlaceExterno href={ENLACES.aquelarreContacto} className="btn block">
+              Quiero hablar con Alejandro
+            </EnlaceExterno>
+          ) : dentro(ENLACES.checkout[p.id]) ? (
             <button className="btn block" onClick={() => setPagando({ url: enlace(ENLACES.checkout[p.id]), titulo: p.nombre })}>
               Elegir {p.nombre.split(' ')[0]}
             </button>
@@ -171,8 +175,8 @@ export function Planes() {
       ))}
       <section className="card stack small" style={{ gap: 6 }}>
         <p>• Precios en dólares (USD). Tu banco puede cobrar en tu moneda con su cambio. En algunos países Hotmart suma impuestos: verás el total antes de pagar.</p>
-        <p>• El Círculo y la Familia se renuevan solos cada mes. Cancelas cuando quieras, sin permanencia.</p>
-        <p>• El Aquelarre es un pago por 6 meses de acompañamiento.</p>
+        <p>• El Círculo se renueva solo cada mes. Cancelas cuando quieras, sin permanencia.</p>
+        <p>• El Aquelarre son 6 meses de acompañamiento con Alejandro. Escríbele y te cuenta si es para ti.</p>
         <p>• Garantía de 7 días: si no te convence, te devolvemos el dinero.</p>
       </section>
       {correo && <p className="small center">Paga con tu mismo correo, <strong>{correo}</strong>: así tu plan se abre solo en la app.</p>}

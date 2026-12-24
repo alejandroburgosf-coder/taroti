@@ -38,14 +38,23 @@ Deno.serve(async (req) => {
   const anotar = (resultado: string) =>
     sb.from('eventos_hotmart').insert({ evento, email, producto_id: productoId, resultado, datos: body })
 
-  const { data: prod } = await sb.from('productos_hotmart').select('plan, dias').eq('producto_id', productoId).maybeSingle()
+  // Si la base de datos falla, respondemos 500: Hotmart vuelve a enviar el aviso y nadie se queda sin su acceso.
+  const fallo = async (paso: string, e: unknown) => {
+    console.error('hotmart', paso, e)
+    await anotar('error: ' + paso).then(() => {}, () => {})
+    return new Response('error', { status: 500 })
+  }
+
+  const { data: prod, error: eProd } = await sb.from('productos_hotmart').select('plan, dias').eq('producto_id', productoId).maybeSingle()
+  if (eProd) return fallo('leer producto', eProd)
   if (!email || !prod) {
     await anotar(!email ? 'sin correo' : 'producto no es de la app')
     return new Response('ok')
   }
 
   const ahora = new Date()
-  const { data: actual } = await sb.from('accesos').select('hasta').eq('email', email).eq('plan', prod.plan).maybeSingle()
+  const { data: actual, error: eActual } = await sb.from('accesos').select('hasta').eq('email', email).eq('plan', prod.plan).maybeSingle()
+  if (eActual) return fallo('leer acceso', eActual)
   let fila: Record<string, unknown> | null = null
   let resultado = 'sin cambios'
 
@@ -66,7 +75,8 @@ Deno.serve(async (req) => {
   }
 
   if (fila) {
-    await sb.from('accesos').upsert({ email, plan: prod.plan, hotmart_sub: suscripcion, actualizado: ahora.toISOString(), ...fila })
+    const { error: eGuardar } = await sb.from('accesos').upsert({ email, plan: prod.plan, hotmart_sub: suscripcion, actualizado: ahora.toISOString(), ...fila })
+    if (eGuardar) return fallo('guardar acceso', eGuardar)
   }
   await anotar(resultado)
 

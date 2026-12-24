@@ -16,6 +16,8 @@ export const ENLACES = {
     // Aquelarre = Formación Completa: se paga por Stripe (Stripe no deja incrustarse, abre aparte)
     aquelarre: '',
   },
+  // Mientras el Aquelarre no tenga enlace de pago, su botón abre una conversación con Alejandro
+  aquelarreContacto: 'https://ig.me/m/tarotconsciente.oficial',
 }
 
 // Datos legales de la empresa (se muestran en Privacidad y Términos). Si un dato está vacío, no se muestra.
@@ -42,6 +44,8 @@ export const PLANES: {
   periodo: string
   color: string
   destacado?: boolean
+  // Oculto en la pantalla de planes (p. ej. mientras su contenido no esté dentro de la app)
+  oculto?: boolean
   incluye: string[]
   nota?: string
 }[] = [
@@ -59,6 +63,7 @@ export const PLANES: {
     precio: '97 USD',
     periodo: 'al mes',
     color: 'var(--sky)',
+    oculto: true, // vuelve a la venta cuando Origen, Canal y los talleres estén dentro de la app
     incluye: ['Todo el Círculo', 'Cursos Origen y Canal', 'Talleres de Pareja, Abundancia e Intuición'],
     nota: 'Sin acompañamiento de Alejandro',
   },
