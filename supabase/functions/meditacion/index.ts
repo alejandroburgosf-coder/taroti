@@ -4,7 +4,7 @@
 // Si Alejandro no la toca, se abre sola a las 48 horas. Nunca antes de 24 horas.
 //
 // Secretos: ANTHROPIC_API_KEY, ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID, ADMIN_EMAILS (correos separados por comas).
-// Opcional: ESENCIAL_ZOOM (enlace del directo de los lunes), GHL_WEBHOOK (avisos).
+// Opcional: GHL_WEBHOOK (avisos). Los enlaces de Meet de los directos están en la tabla «directos».
 import Anthropic from 'npm:@anthropic-ai/sdk@1.25.0'
 import { avisarGHL, sb, stripe } from '../_shared/stripe.ts'
 import { SILENCIO_1S_B64 } from '../_shared/silencio.ts'
@@ -272,6 +272,15 @@ async function paso(id: string) {
   }
 }
 
+// El próximo directo: la fecha la ve cualquiera del Esencial; el enlace, solo el trimestral y desde 1 hora antes
+async function proximoDirecto(trimestral: boolean) {
+  const desde = new Date(Date.now() - 90 * 60e3).toISOString()
+  const { data } = await sb.from('directos').select('empieza, enlace').gte('empieza', desde).order('empieza').limit(1).maybeSingle()
+  if (!data) return null
+  const abierto = trimestral && Date.now() >= Date.parse(data.empieza) - 60 * 60e3
+  return { empieza: data.empieza, enlace: abierto ? data.enlace : null }
+}
+
 // Si un paso se quedó a medias (más de 3 minutos sin moverse), se reanuda
 function reanudarAtascadas(filas: Fila[]) {
   for (const f of filas) {
@@ -347,7 +356,7 @@ Deno.serve(async (req) => {
         trimestral: !!es?.trimestral,
         puedePedir: !!periodo && !filas.some((f) => f.periodo === periodo),
         meditaciones,
-        zoom: es?.trimestral ? Deno.env.get('ESENCIAL_ZOOM') ?? null : null,
+        directo: await proximoDirecto(!!es?.trimestral),
         admin: ADMINS.includes(email),
       })
     }

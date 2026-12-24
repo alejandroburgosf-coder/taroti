@@ -8,7 +8,7 @@ import { CARTAS } from '../data/cartas'
 // y la meditación personalizada de cada trimestre.
 
 type Med = { id: string; nombre: string; creado: string; lista: boolean; url: string | null }
-type Estado = { esencial: boolean; trimestral: boolean; puedePedir: boolean; meditaciones: Med[]; zoom: string | null; admin: boolean }
+type Estado = { esencial: boolean; trimestral: boolean; puedePedir: boolean; meditaciones: Med[]; directo: { empieza: string; enlace: string | null } | null; admin: boolean }
 type Leccion = { id: string; datos: { titulo: string; vimeo: string; dia: number; descripcion?: string } }
 
 const TOTAL_LECCIONES = 21
@@ -138,12 +138,12 @@ export default function Esencial() {
             <section className="card stack" style={{ background: 'var(--mint)', border: 'none' }}>
               <p className="label">🎥 Directo de preguntas y respuestas</p>
               <h3>Cada lunes a las 20:00 (hora de España)</h3>
-              {directo && <p className="small" style={{ margin: 0 }}>Próximo: <strong>{directo.toLocaleString('es', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</strong> en tu hora.</p>}
-              <p className="small muted" style={{ margin: 0 }}>Tienes 4 directos con Alejandro. Lleva tus preguntas de las lecciones.</p>
-              {estado.zoom ? (
-                <a className="btn block" href={estado.zoom} target="_blank" rel="noreferrer">Entrar al directo</a>
+              {(estado.directo || directo) && <p className="small" style={{ margin: 0 }}>Próximo: <strong>{(estado.directo ? new Date(estado.directo.empieza) : directo!).toLocaleString('es', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</strong> en tu hora.</p>}
+              <p className="small muted" style={{ margin: 0 }}>Lleva tus preguntas de las lecciones. Cada directo tiene su propio enlace.</p>
+              {estado.directo?.enlace ? (
+                <a className="btn block" href={estado.directo.enlace} target="_blank" rel="noreferrer">Entrar al directo</a>
               ) : (
-                <p className="small" style={{ margin: 0 }}>El enlace aparece aquí antes del directo.</p>
+                <p className="small" style={{ margin: 0 }}>El botón para entrar aparece aquí 1 hora antes del directo.</p>
               )}
             </section>
           )}
