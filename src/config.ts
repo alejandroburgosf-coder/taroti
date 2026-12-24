@@ -32,7 +32,14 @@ export const EMPRESA = {
   garantiaDias: 7,
 }
 
-// Zona de compras de Hotmart: ahí cada persona cancela su suscripción o pide el reembolso
+// Stripe: la clave publicable está hecha para ir en la app (no da acceso a nada).
+// Los planes Círculo y Familia se pagan con Stripe dentro de Taroti.
+export const STRIPE = {
+  clavePublica: 'pk_live_51NmNwMLF1f47T1AjZblAOSSjWFixK8xyQm7HkZ3SLzgKQSO8MOKl6BpQ6pQnvW1jqyhvgkfkBR6lT35zMSyg4GVx00ZLtP1eKe',
+  planes: ['circulo', 'familia'] as string[],
+}
+
+// Zona de compras de Hotmart (para quien ya pagó por Hotmart): ahí cada persona cancela su suscripción o pide el reembolso
 export const HOTMART_COMPRAS = 'https://consumer.hotmart.com'
 
 export type Plan = 'gratis' | 'circulo' | 'familia' | 'aquelarre'

@@ -234,5 +234,6 @@ p { margin: 0; }
 .texto-legal p { margin: 6px 0; }
 .pago { position: fixed; inset: 0; z-index: 60; background: #fff; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); }
 .pago-barra { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #eee; }
+.pago-cuerpo { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .pago iframe { flex: 1; width: 100%; border: 0; transition: opacity .2s; }
 .pago-pie { padding: 6px 12px calc(6px + var(--safe-bottom)); margin: 0; }

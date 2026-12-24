@@ -54,7 +54,7 @@ export function Privacidad() {
         <li><strong>Tu nombre y tu correo:</strong> para crear tu cuenta, enviarte el código para entrar y saber qué plan tienes.</li>
         <li><strong>Los temas que eliges</strong> (amor, dinero…): son opcionales. Sirven para acompañarte mejor.</li>
         <li><strong>Si aceptas recibir correos:</strong> te enviamos tu carta, consejos y novedades de la escuela. Solo si marcaste esa casilla.</li>
-        <li><strong>Tus pagos:</strong> el pago lo hace Hotmart. Nosotros solo recibimos tu correo, el plan y si está activo. Nunca vemos tu tarjeta.</li>
+        <li><strong>Tus pagos:</strong> el pago lo hace Stripe (o Hotmart, si pagaste por ahí). Nosotros solo recibimos tu correo, el plan y si está activo. Nunca vemos tu tarjeta.</li>
         <li><strong>Tu fecha de nacimiento</strong> (para tu Arcano del Alma) y tu racha de días: se quedan solo en tu móvil. No nos llegan.</li>
       </ul>
       <p>No pedimos más datos de los necesarios. No vendemos tus datos a nadie. No usamos publicidad ni rastreadores dentro de la app.</p>
@@ -70,7 +70,8 @@ export function Privacidad() {
         <li><strong>Supabase:</strong> guarda tu cuenta y tu plan.</li>
         <li><strong>Resend:</strong> envía el correo con tu código.</li>
         <li><strong>HighLevel:</strong> envía los correos de la escuela si los aceptaste, y da acceso al portal de cursos.</li>
-        <li><strong>Hotmart:</strong> cobra los planes.</li>
+        <li><strong>Stripe:</strong> cobra los planes (tarjeta, Apple Pay, Google Pay y PayPal).</li>
+        <li><strong>Hotmart:</strong> cobró los planes de quien pagó antes por esa vía.</li>
         <li><strong>Vimeo:</strong> reproduce las meditaciones (sin rastreo).</li>
         <li><strong>GitHub Pages:</strong> aloja la app.</li>
       </ul>
@@ -113,8 +114,8 @@ export function Terminos() {
         <li><strong>Aquelarre Consciente:</strong> 997 USD por 6 meses de acompañamiento.</li>
       </ul>
       <p>Los planes mensuales se renuevan solos cada mes hasta que los canceles. Puedes cancelar cuando quieras. Al cancelar, sigues teniendo acceso hasta el final del mes que ya pagaste.</p>
-      <p>Los precios están en dólares (USD). Tu banco puede cobrarte en tu moneda con su cambio. En algunos países, Hotmart suma impuestos locales. Verás el total antes de pagar.</p>
-      <p>Los pagos los gestiona Hotmart, que también tiene sus propias condiciones.</p>
+      <p>Los precios están en dólares (USD). Tu banco puede cobrarte en tu moneda con su cambio. Verás el total antes de pagar.</p>
+      <p>Los pagos los gestiona Stripe, que también tiene sus propias condiciones. Quien pagó por Hotmart sigue con las condiciones de Hotmart.</p>
       <h2>Devoluciones</h2>
       <p>Mira nuestra <Link to="/devoluciones">política de devoluciones</Link>.</p>
       <h2>Cambios en la app</h2>
@@ -133,13 +134,12 @@ export function Devoluciones() {
       <p>Si no te convence tu plan, pide la devolución en los primeros {EMPRESA.garantiaDias} días desde tu pago. Te devolvemos el 100 %, sin preguntas.</p>
       <h2>Cómo pedirla</h2>
       <ul>
-        <li>Entra en tu zona de compras de Hotmart: <a href={HOTMART_COMPRAS} target="_blank" rel="noopener noreferrer">consumer.hotmart.com</a>.</li>
-        <li>Elige tu compra y toca «Solicitar reembolso».</li>
-        <li>O escríbenos <Contacto /> y lo hacemos por ti.</li>
+        <li>Escríbenos <Contacto /> con el correo de tu cuenta. Lo hacemos por ti.</li>
+        <li>Si pagaste por Hotmart, también puedes pedirlo en tu zona de compras: <a href={HOTMART_COMPRAS} target="_blank" rel="noopener noreferrer">consumer.hotmart.com</a>.</li>
       </ul>
       <p>El dinero vuelve a tu misma tarjeta o medio de pago. El plazo depende de tu banco.</p>
       <h2>Cancelar tu plan mensual</h2>
-      <p>Puedes cancelar cuando quieras, en dos pasos, desde tu zona de compras de Hotmart. No hay permanencia ni penalización. Sigues con acceso hasta el final del mes que ya pagaste. Después no se cobra nada más.</p>
+      <p>Puedes cancelar cuando quieras, en dos toques, dentro de Taroti: Perfil › «Cancelar o gestionar mi plan». No hay permanencia ni penalización. Sigues con acceso hasta el final del mes que ya pagaste. Después no se cobra nada más.</p>
       <h2>Después de los {EMPRESA.garantiaDias} días</h2>
       <p>Los meses ya empezados no se devuelven, pero tu plan no se renueva más en cuanto lo cancelas.</p>
     </Pagina>

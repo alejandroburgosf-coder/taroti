@@ -159,7 +159,10 @@
     // This feature is only available on the hosted platform.
     // El aviso de Hotmart llega sin sesión: lo protege el hottok
   "functions": {
-    "hotmart": { "verify_jwt": false }
+    "hotmart": { "verify_jwt": false },
+    // Stripe: el aviso se comprueba pidiendo el evento a Stripe; el pago comprueba la sesión dentro
+    "stripe-aviso": { "verify_jwt": false },
+    "stripe-pago": { "verify_jwt": false }
   },
 
   "analytics": {

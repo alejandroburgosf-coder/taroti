@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",
+    "@stripe/stripe-js": "^10.5.1",
     "@supabase/supabase-js": "^2.121.0",
     "@vimeo/player": "^2.30.4",
     "react": "^19.3.1",

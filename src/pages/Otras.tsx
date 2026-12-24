@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { HojaInstalar, useInstalar } from '../components/Instalar'
 import { Cabecera, EnlaceExterno, toast } from '../components/Marco'
-import { CURSOS, ENLACES, HOTMART_COMPRAS, MEDITACIONES, PLANES } from '../config'
+import { CURSOS, ENLACES, MEDITACIONES, PLANES, STRIPE } from '../config'
 import { EnlacesLegales } from './Legal'
 import { useEstado } from '../lib/estado'
 import { useAcceso } from '../lib/acceso'
 import { YaTengoElPlan } from '../components/Acceso'
 import { Portada } from '../components/Portada'
-import { PagoDentro } from '../components/Pago'
+import { MiPlan, PagoDentro, PagoStripe, esperarPlan } from '../components/Pago'
 
 
 export function Familia() {
@@ -145,10 +145,26 @@ export function Planes() {
     return base + (base.includes('?') ? '&' : '?') + q.toString()
   }
   const [pagando, setPagando] = useState<{ url: string; titulo: string } | null>(null)
+  const [conStripe, setConStripe] = useState<{ plan: 'circulo' | 'familia'; titulo: string } | null>(null)
   const dentro = (u: string) => u.startsWith('https://pay.hotmart.com/')
+  const { recargar } = useAcceso()
+  const nav = useNavigate()
+  // Vuelta de PayPal: Stripe regresa a /planes?pago=cs_… y abrimos el plan aquí
+  useEffect(() => {
+    const sesion = new URLSearchParams(location.search).get('pago')
+    if (!sesion?.startsWith('cs_')) return
+    history.replaceState(null, '', '/planes')
+    toast('✨ Abriendo tu plan…')
+    esperarPlan(recargar, sesion).then((ok) => {
+      toast(ok ? '¡Listo! Tu plan ya está abierto.' : 'Tu pago entró bien. Tu plan se abrirá en unos minutos.')
+      if (ok) nav('/')
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   return (
     <main className="app stack">
       {pagando && <PagoDentro url={pagando.url} titulo={pagando.titulo} cerrar={() => setPagando(null)} />}
+      {conStripe && <PagoStripe plan={conStripe.plan} titulo={conStripe.titulo} emailInicial={correo} cerrar={() => setConStripe(null)} />}
       <Cabecera titulo="Elige tu camino" sub="Planes" />
       <p className="muted">La app es gratis para siempre. Si quieres ir más hondo, aquí tienes tus caminos.</p>
       {PLANES.filter((p) => !p.oculto).map((p) => (
@@ -162,6 +178,10 @@ export function Planes() {
             <EnlaceExterno href={ENLACES.aquelarreContacto} className="btn block">
               Quiero hablar con Alejandro
             </EnlaceExterno>
+          ) : STRIPE.clavePublica && STRIPE.planes.includes(p.id) ? (
+            <button className="btn block" onClick={() => setConStripe({ plan: p.id as 'circulo' | 'familia', titulo: p.nombre })}>
+              Elegir {p.nombre.split(' ')[0]}
+            </button>
           ) : dentro(ENLACES.checkout[p.id]) ? (
             <button className="btn block" onClick={() => setPagando({ url: enlace(ENLACES.checkout[p.id]), titulo: p.nombre })}>
               Elegir {p.nombre.split(' ')[0]}
@@ -174,13 +194,12 @@ export function Planes() {
         </section>
       ))}
       <section className="card stack small" style={{ gap: 6 }}>
-        <p>• Precios en dólares (USD). Tu banco puede cobrar en tu moneda con su cambio. En algunos países Hotmart suma impuestos: verás el total antes de pagar.</p>
+        <p>• Precios en dólares (USD). Tu banco puede cobrar en tu moneda con su cambio. Verás el total antes de pagar.</p>
         <p>• El Círculo se renueva solo cada mes. Cancelas cuando quieras, sin permanencia.</p>
         <p>• El Aquelarre son 6 meses de acompañamiento con Alejandro. Escríbele y te cuenta si es para ti.</p>
         <p>• Garantía de 7 días: si no te convence, te devolvemos el dinero.</p>
       </section>
-      {correo && <p className="small center">Paga con tu mismo correo, <strong>{correo}</strong>: así tu plan se abre solo en la app.</p>}
-      <p className="small muted center">Pago seguro con Hotmart. Al pagar aceptas los <Link to="/terminos">términos</Link> y la <Link to="/devoluciones">política de devoluciones</Link>.</p>
+      <p className="small muted center">Paga con tarjeta, Apple Pay, Google Pay o PayPal. Pago seguro con Stripe. Al pagar aceptas los <Link to="/terminos">términos</Link> y la <Link to="/devoluciones">política de devoluciones</Link>.</p>
     </main>
   )
 }
@@ -213,7 +232,7 @@ export function Perfil() {
       {puede && <button className="btn white block" onClick={instalar}>📲 Instalar Taroti en mi móvil</button>}
       <Link className="btn white block" to="/planes">Ver planes</Link>
       {nivel > 0 && <button className="btn white block" onClick={() => setGestionar(true)}>Cancelar o gestionar mi plan</button>}
-      {gestionar && <PagoDentro url={HOTMART_COMPRAS} titulo="Mi plan en Hotmart" incrustado={false} cerrar={() => setGestionar(false)} />}
+      {gestionar && <MiPlan cerrar={() => setGestionar(false)} />}
       <button className="btn white block" onClick={async () => { await salir(); cerrarSesion(); nav('/bienvenida', { replace: true }) }}>Cerrar sesión</button>
       {!borrando ? (
         <button className="btn ghost block" onClick={() => setBorrando(true)}>Borrar mi cuenta</button>
@@ -221,7 +240,7 @@ export function Perfil() {
         <section className="card stack" role="alertdialog" aria-label="Borrar mi cuenta">
           <h2>¿Borrar tu cuenta?</h2>
           <p className="small">Borramos tu cuenta, tu perfil y todo lo guardado en este móvil. No se puede deshacer.</p>
-          {nivel > 0 && <p className="small"><strong>Ojo:</strong> esto no cancela tu plan en Hotmart. Cancélalo primero con el botón de arriba.</p>}
+          {nivel > 0 && <p className="small"><strong>Ojo:</strong> esto no cancela tu plan. Cancélalo primero en «Cancelar o gestionar mi plan».</p>}
           <p className="small">Para dejar de recibir correos, usa «darte de baja» al final de cualquier correo.</p>
           <button className="btn block" style={{ background: '#c0392b' }} onClick={async () => { await borrarCuenta(); nav('/bienvenida', { replace: true }) }}>Sí, borrar todo</button>
           <button className="btn white block" onClick={() => setBorrando(false)}>No, volver</button>
