@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
         break
       }
       case 'customer.subscription.trial_will_end': {
-        // 3 días antes de que termine la primera semana: aviso para que GHL mande el correo
+        // Al empezar la prueba de 3 días (Stripe avisa 3 días antes del fin): aviso para que GHL mande el correo
         if (o.metadata?.app !== 'taroti') return new Response('ok')
         const email = String(o.metadata?.email ?? '')
         const item = o.items?.data?.[0]

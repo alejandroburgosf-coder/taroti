@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
       if (!precio) return responder({ error: 'plan' }, 400)
       const existentes = await stripe.customers.list({ email, limit: 1 })
       const cliente = existentes.data[0]?.id
-      // Primera semana por 1 USD: solo para el Círculo y solo la primera vez
+      // Primeros 3 días por 1 USD: solo para el Círculo y solo la primera vez
       const conPrueba = plan === 'circulo' && !(await yaSeSuscribio(cliente))
       const base = origen && ORIGENES.includes(origen) ? origen : ORIGENES[0]
       const datos = { app: 'taroti', plan, periodo, email }
@@ -55,7 +55,8 @@ Deno.serve(async (req) => {
         line_items: [{ price: precio, quantity: 1 }, ...(conPrueba ? [{ price: await precioPrueba(), quantity: 1 }] : [])],
         ...(cliente ? { customer: cliente } : { customer_email: email }),
         // Sin Link (pide códigos por SMS) ni métodos que tardan días en confirmarse
-        excluded_payment_method_types: ['link', 'sepa_debit', 'klarna', 'bancontact', 'ideal', 'eps', 'p24', 'blik'] as any,
+        // Solo tarjeta (incluye Apple Pay y Google Pay). Sin Link, sin débitos bancarios.
+        payment_method_types: ['card'],
         redirect_on_completion: 'if_required',
         return_url: `${base}/planes?pago={CHECKOUT_SESSION_ID}`,
         locale: 'es',
@@ -66,7 +67,7 @@ Deno.serve(async (req) => {
           ...(conPrueba ? { trial_period_days: PRUEBA.dias, trial_settings: { end_behavior: { missing_payment_method: 'cancel' } } } : {}),
         },
         ...(conPrueba
-          ? { custom_text: { submit: { message: 'Hoy pagas 1 USD por tu primera semana. Después se renueva solo al precio de tu plan. Te avisamos antes del cobro y cancelas cuando quieras desde la app.' } } }
+          ? { custom_text: { submit: { message: 'Hoy pagas 1 USD por tus primeros 3 días. Después se renueva solo al precio de tu plan. Te avisamos antes del cobro y cancelas cuando quieras desde la app.' } } }
           : {}),
       })
       return responder({ clientSecret: sesion.client_secret })

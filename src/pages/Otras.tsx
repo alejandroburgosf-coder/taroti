@@ -180,7 +180,7 @@ export function Planes() {
             const cada = (m: number) => (m === 1 ? 'cada mes' : `cada ${m} meses`)
             return (
               <div className="stack" style={{ gap: 8, margin: '10px 0 14px' }}>
-                {p.prueba && <p className="badge" style={{ position: 'static', alignSelf: 'flex-start' }}>🎁 Primera semana por 1 USD</p>}
+                {p.prueba && <p className="badge" style={{ position: 'static', alignSelf: 'flex-start' }}>🎁 3 días por 1 USD</p>}
                 <div role="radiogroup" aria-label="Forma de pago" className="stack" style={{ gap: 8 }}>
                   {p.periodos.map((x) => (
                     <button
@@ -200,7 +200,7 @@ export function Planes() {
                 </div>
                 <p className="small" style={{ margin: 0 }}>
                   {p.prueba
-                    ? <>Hoy pagas <strong>1 USD</strong> por tu primera semana. Desde el día 8 se cobran <strong>{elegido.total} USD {cada(elegido.meses)}</strong>. Te avisamos por correo antes del cobro. Cancelas cuando quieras desde la app.</>
+                    ? <>Hoy pagas <strong>1 USD</strong> por tus primeros 3 días. Desde el día 4 se cobran <strong>{elegido.total} USD {cada(elegido.meses)}</strong>. Te avisamos por correo antes del cobro. Cancelas cuando quieras desde la app.</>
                     : <>Se cobran <strong>{elegido.total} USD {cada(elegido.meses)}</strong>. Cancelas cuando quieras desde la app.</>}
                 </p>
               </div>
@@ -229,7 +229,7 @@ export function Planes() {
       ))}
       <section className="card stack small" style={{ gap: 6 }}>
         <p>• Precios en dólares (USD). Tu banco puede cobrar en tu moneda con su cambio. Verás el total antes de pagar.</p>
-        <p>• La primera semana por 1 USD es solo la primera vez. Después, el Círculo se renueva solo según la forma de pago que elegiste: cada mes, cada 3 meses o cada 6 meses. Sin permanencia.</p>
+        <p>• Los 3 días por 1 USD son solo la primera vez. Después, el Círculo se renueva solo según la forma de pago que elegiste: cada mes, cada 3 meses o cada 6 meses. Sin permanencia.</p>
         <p>• El Aquelarre son 6 meses de acompañamiento con Alejandro. Escríbele y te cuenta si es para ti.</p>
         <p>• Garantía de 7 días: si no te convence, te devolvemos el dinero.</p>
       </section>

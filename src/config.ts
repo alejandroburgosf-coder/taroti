@@ -53,7 +53,7 @@ export const PLANES: {
   destacado?: boolean
   // Formas de pago (cobro cada N meses). Se muestran por semana, con el cobro real bien claro.
   periodos?: { id: 'mensual' | 'trimestral' | 'semestral'; nombre: string; total: number; meses: number; destacado?: boolean }[]
-  // Primera semana por 1 USD (solo la primera vez)
+  // Primeros 3 días por 1 USD (solo la primera vez)
   prueba?: boolean
   // Oculto en la pantalla de planes (p. ej. mientras su contenido no esté dentro de la app)
   oculto?: boolean

@@ -26,8 +26,8 @@ export const PRECIOS: Record<PlanPago, Partial<Record<Periodo, Precio>>> = {
   },
 }
 
-// Primera semana por 1 USD (solo la primera vez que alguien se suscribe)
-export const PRUEBA = { clave: 'taroti_prueba_7dias_usd', nombre: 'Taroti · Primera semana', centavos: 100, dias: 7 }
+// Primeros 3 días por 1 USD (solo la primera vez que alguien se suscribe)
+export const PRUEBA = { clave: 'taroti_prueba_3dias_usd', nombre: 'Taroti · Primeros 3 días', centavos: 100, dias: 3 }
 
 export function esPlan(p: unknown): p is PlanPago {
   return p === 'circulo' || p === 'familia'
@@ -70,7 +70,7 @@ export async function precioPrueba(): Promise<string> {
   return precio.id
 }
 
-// ¿Ya tuvo alguna suscripción de Taroti? Entonces ya usó su primera semana
+// ¿Ya tuvo alguna suscripción de Taroti? Entonces ya usó su prueba
 export async function yaSeSuscribio(cliente: string | undefined): Promise<boolean> {
   if (!cliente) return false
   const subs = await stripe.subscriptions.list({ customer: cliente, status: 'all', limit: 100 })
