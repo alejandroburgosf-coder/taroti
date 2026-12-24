@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { HojaInstalar, useInstalar } from '../components/Instalar'
 import { Cabecera, EnlaceExterno, toast } from '../components/Marco'
-import { CURSOS, ENLACES, MEDITACIONES, OFERTA, PLANES, STRIPE } from '../config'
+import { CURSOS, ENLACES, MEDITACIONES, OFERTA, PLANES } from '../config'
 import { EnlacesLegales } from './Legal'
 import { useEstado } from '../lib/estado'
 import { useAcceso } from '../lib/acceso'
 import { YaTengoElPlan } from '../components/Acceso'
 import { Portada } from '../components/Portada'
-import { MiPlan, PagoDentro, PagoStripe, esperarPlan } from '../components/Pago'
-import { RegaloNavidad, TarjetaRegalo, hayNavidad, regaloVigente, useRegalo } from '../components/Regalo'
+import { MiPlan, PagoStripe, esperarPlan } from '../components/Pago'
+import { RegaloNavidad, hayNavidad, regaloVigente, useRegalo } from '../components/Regalo'
 
 
 export function Familia() {
@@ -134,27 +134,36 @@ export function Meditaciones() {
   )
 }
 
+// Planes: pocas decisiones. Arriba la oferta y el regalo en una sola franja; después 2 caminos
+// (Círculo para conectar, Esencial para aprender) con 2 formas de pago cada uno; el Aquelarre, discreto al final.
+const VISTA: Record<'circulo' | 'esencial', { periodos: ('mensual' | 'trimestral' | 'semestral')[]; promesa: string; puntos: string[]; boton: string; extra?: Record<string, string> }> = {
+  circulo: {
+    periodos: ['semestral', 'mensual'],
+    promesa: 'Tu Tarot cada semana, para conectar contigo.',
+    puntos: ['🔮 Lectura de 3 cartas cada lunes', '🌙 Rituales de luna nueva y llena', '🎧 Todas las meditaciones de Alejandro'],
+    boton: '🎁 Empezar por 1 USD',
+  },
+  esencial: {
+    periodos: ['trimestral', 'mensual'],
+    promesa: 'Aprende a leerte el Tarot desde cero.',
+    puntos: ['📚 21 lecciones que se abren solas', '🌙 Todo el Círculo incluido', '✨ A tu ritmo, cuando quieras'],
+    boton: '📚 Empezar mi Formación',
+    extra: { trimestral: '+ Tu meditación personalizada y 4 directos con Alejandro', mensual: 'Solo las lecciones' },
+  },
+}
+
 export function Planes() {
   const { perfil } = useEstado()
-  const { email } = useAcceso()
+  const { email, recargar } = useAcceso()
   const correo = email ?? perfil?.email ?? ''
-  const enlace = (base: string) => {
-    if (!base) return ''
-    const q = new URLSearchParams()
-    if (correo) q.set('email', correo)
-    if (perfil?.nombre) q.set('name', perfil.nombre)
-    return base + (base.includes('?') ? '&' : '?') + q.toString()
-  }
-  const [pagando, setPagando] = useState<{ url: string; titulo: string } | null>(null)
-  const [conStripe, setConStripe] = useState<{ plan: 'circulo' | 'familia' | 'esencial'; periodo: string; titulo: string } | null>(null)
+  const [conStripe, setConStripe] = useState<{ plan: 'circulo' | 'esencial'; periodo: string; titulo: string } | null>(null)
+  const [camino, setCamino] = useState<'circulo' | 'esencial'>('circulo')
   const [periodos, setPeriodos] = useState<Record<string, string>>({ circulo: 'semestral', esencial: 'trimestral' })
   const regalo = useRegalo()
   const [verRegalo, setVerRegalo] = useState(false)
   const descuento = regaloVigente(regalo) ? regalo.importe / 100 : 0
-  const dentro = (u: string) => u.startsWith('https://pay.hotmart.com/')
-  const { recargar } = useAcceso()
   const nav = useNavigate()
-  // Vuelta de PayPal: Stripe regresa a /planes?pago=cs_… y abrimos el plan aquí
+  // Vuelta del pago: Stripe regresa a /planes?pago=cs_… y abrimos el plan aquí
   useEffect(() => {
     const sesion = new URLSearchParams(location.search).get('pago')
     if (!sesion?.startsWith('cs_')) return
@@ -166,121 +175,130 @@ export function Planes() {
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const plan = PLANES.find((p) => p.id === camino)!
+  const vista = VISTA[camino]
+  const aquelarre = PLANES.find((p) => p.id === 'aquelarre')!
+  const oferta = Date.now() <= OFERTA.hasta
+  const precioDe = (x: { id: string; total: number }) => (camino === 'circulo' && oferta && OFERTA.precios[x.id as 'trimestral']) || x.total
+  const opciones = vista.periodos.map((id) => plan.periodos!.find((x) => x.id === id)!).filter(Boolean)
+  const elegido = opciones.find((x) => x.id === periodos[camino]) ?? opciones[0]
+  const mensual = plan.periodos!.find((x) => x.id === 'mensual')!.total
+  const semanas = (m: number) => (m * 52) / 12
+  const usd = (n: number) => n.toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  const cada = (m: number) => (m === 1 ? 'al mes' : `cada ${m} meses`)
+  const total = precioDe(elegido)
+  const primero = Math.max(0, total - descuento)
+
   return (
     <main className="app stack">
-      {pagando && <PagoDentro url={pagando.url} titulo={pagando.titulo} cerrar={() => setPagando(null)} />}
       {conStripe && <PagoStripe plan={conStripe.plan} periodo={conStripe.periodo} titulo={conStripe.titulo} emailInicial={correo} cerrar={() => setConStripe(null)} />}
       {verRegalo && <RegaloNavidad cerrar={() => setVerRegalo(false)} />}
       <Cabecera titulo="Elige tu camino" sub="Planes" />
-      <p className="muted">La app es gratis para siempre. Si quieres ir más hondo, aquí tienes tus caminos.</p>
-      {PLANES.filter((p) => !p.oculto).map((p) => (
-        <section key={p.id} className={'plan' + (p.destacado ? ' destacado' : '')} style={{ background: p.color }}>
-          {p.destacado && <span className="badge">Con Alejandro</span>}
-          <h2>{p.nombre}</h2>
-          {!p.periodos && <p className="mt8"><span className="precio">{p.precio}</span> <span className="muted">{p.periodo}</span></p>}
-          {p.periodos && (() => {
-            const oferta = p.id === 'circulo' && Date.now() <= OFERTA.hasta
-            const precioDe = (x: { id: string; total: number }) => (oferta && OFERTA.precios[x.id as 'trimestral']) || x.total
-            const elegido = p.periodos.find((x) => x.id === periodos[p.id]) ?? p.periodos[0]
-            const semanas = (m: number) => (m * 52) / 12
-            const usd = (n: number) => n.toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-            const cada = (m: number) => (m === 1 ? 'cada mes' : `cada ${m} meses`)
-            const mensual = p.periodos.find((x) => x.id === 'mensual')!.total
-            return (
-              <div className="stack" style={{ gap: 10, margin: '10px 0 14px' }}>
-                {oferta && <CuentaAtras hasta={OFERTA.hasta} nombre={OFERTA.nombre} />}
-                {p.id !== 'circulo' ? null : regaloVigente(regalo) ? (
-                  <TarjetaRegalo regalo={regalo} pequena usar={{ texto: `🎁 Usar mi regalo con el plan ${elegido.nombre.toLowerCase()}`, accion: () => setConStripe({ plan: 'circulo', periodo: elegido.id, titulo: p.nombre }) }} />
-                ) : hayNavidad() && regalo === null ? (
-                  <button className="regalo-aviso" onClick={() => setVerRegalo(true)}>🎁 Tienes un regalo de Navidad sin abrir · <u>Ábrelo</u></button>
-                ) : null}
-                {p.prueba && <p className="regalo-prueba">🎁 <strong>Pruébalo 3 días por 1 USD</strong></p>}
-                <div role="radiogroup" aria-label="Forma de pago" className="stack" style={{ gap: 10 }}>
-                  {p.periodos.map((x) => {
-                    const total = precioDe(x)
-                    const rebajado = total < x.total
-                    const tachado = rebajado ? x.total : x.antes
-                    const ahorro = Math.round((1 - total / (mensual * x.meses)) * 100)
-                    return (
-                      <button
-                        key={x.id}
-                        role="radio"
-                        aria-checked={x.id === elegido.id}
-                        className={'periodo' + (x.id === elegido.id ? ' activo' : '') + (x.destacado ? ' estrella' : '')}
-                        onClick={() => setPeriodos((s) => ({ ...s, [p.id]: x.id }))}
-                      >
-                        {x.destacado && <span className="periodo-cinta">⭐ Más elegido</span>}
-                        <span className="periodo-punto" aria-hidden="true" />
-                        <span className="stack" style={{ gap: 2, alignItems: 'flex-start', flex: 1 }}>
-                          <strong>{x.nombre}{ahorro > 0 && <span className="periodo-ahorro">−{ahorro} %</span>}</strong>
-                          <span className="small muted">
-                            {tachado && <s>{tachado} USD</s>} <strong className={rebajado ? 'rebajado' : ''}>{total} USD</strong> {cada(x.meses)}
-                          </span>
-                        </span>
-                        <span className="periodo-semana">
-                          {tachado && <s className="small muted">{usd(tachado / semanas(x.meses))}</s>}
-                          <strong>{usd(total / semanas(x.meses))} USD</strong>
-                          <span className="small muted">/semana</span>
-                        </span>
-                      </button>
-                    )
-                  })}
-                </div>
-                {p.extraTrimestral && (
-                  <div className={'extra-trimestral' + (elegido.id === 'trimestral' ? ' activo' : '')}>
-                    <p className="small" style={{ margin: '0 0 6px', fontWeight: 800 }}>{elegido.id === 'trimestral' ? '✨ Con el trimestral, además:' : '✨ Con el trimestral sumas:'}</p>
-                    {p.extraTrimestral.map((t) => <p key={t} className="small" style={{ margin: '4px 0' }}>{t}</p>)}
-                  </div>
-                )}
-                {precioDe(elegido) / (elegido.meses * 30.4) < 1.5 && <p className="small center" style={{ margin: 0 }}>
-                  ☕ Menos que un café: <strong>{usd(precioDe(elegido) / (elegido.meses * 30.4))} USD al día</strong>
-                </p>}
-                {oferta && precioDe(elegido) < elegido.total && (
-                  <p className="small center" style={{ margin: 0 }}>🔒 Te quedas este precio mientras sigas en el Círculo.</p>
-                )}
-                <p className="small muted" style={{ margin: 0 }}>
-                  {p.prueba
-                    ? <>Hoy pagas 1 USD por tus primeros 3 días. Desde el día 4 se cobran {precioDe(elegido)} USD {cada(elegido.meses)}{descuento > 0 && <> (el primer cobro, {precioDe(elegido) - descuento} USD con tu tarjeta regalo)</>}. Te avisamos por correo antes del cobro. Cancelas cuando quieras desde la app.</>
-                    : <>Se cobran {precioDe(elegido)} USD {cada(elegido.meses)}. Cancelas cuando quieras desde la app.</>}
-                </p>
-              </div>
-            )
-          })()}
-          <ul>{p.incluye.map((x) => <li key={x}>{x}</li>)}</ul>
-          {p.nota && <p className="small muted" style={{ marginTop: -6, marginBottom: 12 }}>{p.nota}</p>}
-          {!ENLACES.checkout[p.id] && p.id === 'aquelarre' ? (
-            <EnlaceExterno href={ENLACES.aquelarreContacto} className="btn block">
-              Quiero hablar con Alejandro
-            </EnlaceExterno>
-          ) : STRIPE.clavePublica && STRIPE.planes.includes(p.id) ? (
-            <>
-              <button className={'btn block' + (p.prueba ? ' btn-latido' : '')} onClick={() => setConStripe({ plan: p.id as 'circulo' | 'familia' | 'esencial', periodo: p.periodos ? (periodos[p.id] ?? p.periodos[0].id) : 'mensual', titulo: p.nombre })}>
-                {p.prueba ? '🎁 Empezar por 1 USD' : p.id === 'esencial' ? '📚 Empezar mi Formación' : `Elegir ${p.nombre.split(' ')[0]}`}
-              </button>
-              <p className="confianza small">🔒 Pago seguro · ✋ Cancelas en 2 toques · 💌 Aviso antes del cobro</p>
-            </>
-          ) : dentro(ENLACES.checkout[p.id]) ? (
-            <button className="btn block" onClick={() => setPagando({ url: enlace(ENLACES.checkout[p.id]), titulo: p.nombre })}>
-              Elegir {p.nombre.split(' ')[0]}
-            </button>
-          ) : (
-            <EnlaceExterno href={enlace(ENLACES.checkout[p.id])} className="btn block">
-              Elegir {p.nombre.split(' ')[0]}
-            </EnlaceExterno>
-          )}
+      <p className="muted" style={{ marginTop: -6 }}>La app es gratis para siempre. Si quieres ir más hondo:</p>
+
+      {/* Oferta + regalo en una sola franja */}
+      {(oferta || regaloVigente(regalo) || (hayNavidad() && regalo === null)) && (
+        <section className="franja-oferta">
+          {oferta && <p className="fo-linea">👑 <strong>Oferta de Reyes</strong> · termina en <Falta hasta={OFERTA.hasta} /></p>}
+          {regaloVigente(regalo) ? (
+            <p className="fo-linea fo-regalo">🎁 Tu tarjeta regalo: <strong>−{regalo.importe / 100} USD</strong> en cualquier plan · vence en <Falta hasta={Date.parse(regalo.caduca)} reloj /></p>
+          ) : hayNavidad() && regalo === null ? (
+            <button className="fo-linea fo-regalo fo-boton" onClick={() => setVerRegalo(true)}>🎁 Tienes un regalo de Navidad sin abrir · <u>Ábrelo</u></button>
+          ) : null}
         </section>
-      ))}
-      <section className="card stack small" style={{ gap: 6 }}>
-        <p>• Precios en dólares (USD). Tu banco puede cobrar en tu moneda con su cambio. Verás el total antes de pagar.</p>
-        <p>• Oferta de Reyes: 59 USD cada 3 meses o 99 USD cada 6 meses para quien entre hasta el 6 de enero de 2027 a las 23:59 (hora de España). Mantienes ese precio mientras sigas en el Círculo, sin cortes.</p>
-        <p>• Regalo de Navidad: una tarjeta regalo por correo, de 10 a 25 USD según el regalo que elijas. Se descuenta sola del primer cobro del Círculo y vale 48 horas desde que la abres.</p>
-        <p>• Los 3 días por 1 USD son solo la primera vez. Después, el Círculo se renueva solo según la forma de pago que elegiste: cada mes, cada 3 meses o cada 6 meses. Sin permanencia.</p>
-        <p>• El Aquelarre son 6 meses de acompañamiento con Alejandro. Escríbele y te cuenta si es para ti.</p>
-        <p>• Garantía de 7 días: si no te convence, te devolvemos el dinero.</p>
+      )}
+
+      {/* Dos caminos */}
+      <div className="caminos" role="tablist" aria-label="Elige tu camino">
+        {(['circulo', 'esencial'] as const).map((c) => (
+          <button key={c} role="tab" aria-selected={camino === c} className={'camino' + (camino === c ? ' activo' : '')} onClick={() => setCamino(c)}>
+            <span className="camino-emoji" aria-hidden="true">{c === 'circulo' ? '🌙' : '📚'}</span>
+            <strong>{c === 'circulo' ? 'Círculo' : 'Esencial'}</strong>
+            <span className="small">{c === 'circulo' ? 'Para conectar' : 'Para aprender'}</span>
+          </button>
+        ))}
+      </div>
+
+      <section className="plan" style={{ background: plan.color }}>
+        <h2 style={{ margin: 0 }}>{plan.nombre}</h2>
+        <p style={{ margin: '4px 0 14px' }}>{vista.promesa}</p>
+
+        <div role="radiogroup" aria-label="Forma de pago" className="stack" style={{ gap: 10 }}>
+          {opciones.map((x, i) => {
+            const t = precioDe(x)
+            const tachado = t < x.total ? x.total : x.antes
+            const ahorro = Math.round((1 - t / (mensual * x.meses)) * 100)
+            return (
+              <button
+                key={x.id}
+                role="radio"
+                aria-checked={x.id === elegido.id}
+                className={'periodo' + (x.id === elegido.id ? ' activo' : '') + (i === 0 ? ' estrella' : '')}
+                onClick={() => setPeriodos((s) => ({ ...s, [camino]: x.id }))}
+              >
+                {i === 0 && <span className="periodo-cinta">⭐ Recomendado{ahorro > 0 ? ` · ahorras ${ahorro} %` : ''}</span>}
+                <span className="periodo-punto" aria-hidden="true" />
+                <span className="stack" style={{ gap: 2, alignItems: 'flex-start', flex: 1 }}>
+                  <strong>{x.nombre}</strong>
+                  <span className="small muted">{tachado && <s>{tachado}</s>} <strong className={tachado ? 'rebajado' : ''}>{t} USD</strong> {cada(x.meses)}</span>
+                  {vista.extra?.[x.id] && <span className="small" style={{ fontWeight: 700 }}>{vista.extra[x.id]}</span>}
+                </span>
+                <span className="periodo-semana">
+                  <strong>{usd(t / semanas(x.meses))}</strong>
+                  <span className="small muted">USD/semana</span>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        <ul className="puntos">{vista.puntos.map((x) => <li key={x}>{x}</li>)}</ul>
+
+        <button className="btn block btn-latido" onClick={() => setConStripe({ plan: camino, periodo: elegido.id, titulo: plan.nombre })}>{vista.boton}</button>
+        <p className="small center" style={{ margin: '10px 0 0' }}>
+          {plan.prueba
+            ? <>Hoy 1 USD por 3 días. Desde el día 4, {total} USD {cada(elegido.meses)}{descuento > 0 && <> (el primero, <strong>{primero} USD</strong> con tu regalo)</>}.</>
+            : <>Hoy {descuento > 0 ? <><s>{total}</s> <strong>{primero} USD</strong> con tu regalo</> : <strong>{total} USD</strong>}. Se renueva {cada(elegido.meses)}.</>}
+        </p>
+        <p className="confianza small">🔒 Pago seguro · ✋ Cancelas en 2 toques · 💌 Aviso antes del cobro</p>
       </section>
-      <p className="small muted center">Paga con tarjeta, Apple Pay o Google Pay. Pago seguro con Stripe. Al pagar aceptas los <Link to="/terminos">términos</Link> y la <Link to="/devoluciones">política de devoluciones</Link>.</p>
+
+      {/* Aquelarre, discreto */}
+      <section className="card row" style={{ gap: 12 }}>
+        <span style={{ fontSize: 28 }} aria-hidden="true">👑</span>
+        <span style={{ flex: 1 }}>
+          <strong>¿Quieres que Alejandro te acompañe?</strong><br />
+          <span className="small muted">{aquelarre.nombre} · {aquelarre.precio} · {aquelarre.periodo}</span>
+        </span>
+        <EnlaceExterno href={ENLACES.aquelarreContacto} className="btn small white">Hablar</EnlaceExterno>
+      </section>
+
+      <details className="card small condiciones">
+        <summary><strong>Condiciones y preguntas</strong></summary>
+        <p>• Precios en dólares (USD). Tu banco puede cobrar en tu moneda con su cambio. Verás el total antes de pagar.</p>
+        <p>• Círculo: los 3 días por 1 USD son solo la primera vez. Después se renueva solo según lo que elegiste. Oferta de Reyes: 99 USD cada 6 meses (o 59 USD cada 3 meses) para quien entre hasta el 6 de enero de 2027 a las 23:59 (hora de España); mantienes ese precio mientras sigas.</p>
+        <p>• Esencial: las lecciones se abren día a día desde la compra. El trimestral suma una meditación personalizada por trimestre (lista en 24 a 48 horas) y 4 directos de preguntas y respuestas con Alejandro, los lunes a las 20:00 (hora de España).</p>
+        <p>• Regalo de Navidad: una tarjeta regalo por correo, de 10 a 25 USD. Se descuenta sola del primer cobro de cualquier plan y vale 48 horas desde que la abres.</p>
+        <p>• Sin permanencia: cancelas cuando quieras desde la app. Garantía de 7 días: si no te convence, te devolvemos el dinero.</p>
+        <p>• Paga con tarjeta, Apple Pay o Google Pay. Al pagar aceptas los <Link to="/terminos">términos</Link> y la <Link to="/devoluciones">política de devoluciones</Link>.</p>
+      </details>
     </main>
   )
+}
+
+// Cuenta atrás compacta: «13 d 10 h 33 min» o, con reloj, «46:32:53»
+function Falta({ hasta, reloj = false }: { hasta: number; reloj?: boolean }) {
+  const [ahora, setAhora] = useState(() => Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setAhora(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [])
+  const f = Math.max(0, hasta - ahora)
+  const dos = (n: number) => String(n).padStart(2, '0')
+  const h = Math.floor(f / 36e5)
+  if (reloj) return <strong className="numeros">{dos(h)}:{dos(Math.floor(f / 6e4) % 60)}:{dos(Math.floor(f / 1e3) % 60)}</strong>
+  return <strong className="numeros">{Math.floor(h / 24)} d {h % 24} h {dos(Math.floor(f / 6e4) % 60)} min {dos(Math.floor(f / 1e3) % 60)} s</strong>
 }
 
 export function Perfil() {
@@ -368,30 +386,5 @@ export function Respira() {
         {fase === 'fin' && <button className="btn" onClick={() => nav('/')}>Volver a Hoy</button>}
       </div>
     </main>
-  )
-}
-
-// Cuenta atrás real hasta el fin de la oferta (cuando llega a cero, la oferta desaparece)
-function CuentaAtras({ hasta, nombre }: { hasta: number; nombre: string }) {
-  const [ahora, setAhora] = useState(() => Date.now())
-  useEffect(() => {
-    const t = setInterval(() => setAhora(Date.now()), 1000)
-    return () => clearInterval(t)
-  }, [])
-  const falta = Math.max(0, hasta - ahora)
-  const d = Math.floor(falta / 864e5)
-  const h = Math.floor(falta / 36e5) % 24
-  const m = Math.floor(falta / 6e4) % 60
-  const sg = Math.floor(falta / 1e3) % 60
-  const dos = (n: number) => String(n).padStart(2, '0')
-  return (
-    <div className="cuenta-atras" role="timer" aria-label={`${nombre}: quedan ${d} días y ${h} horas`}>
-      <p className="cuenta-titulo">👑 {nombre} · termina el 6 de enero</p>
-      <div className="cuenta-cajas" aria-hidden="true">
-        {[[d, 'días'], [h, 'horas'], [m, 'min'], [sg, 'seg']].map(([n, t]) => (
-          <span key={t as string}><strong>{dos(n as number)}</strong><small>{t}</small></span>
-        ))}
-      </div>
-    </div>
   )
 }

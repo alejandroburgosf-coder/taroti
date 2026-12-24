@@ -39,8 +39,10 @@ Deno.serve(async (req) => {
         if (o.metadata?.app !== 'taroti') return new Response('ok')
         sub = await suscripcionDe(o.subscription)
         // Tarjeta regalo de Navidad: se aplica al siguiente cobro del plan (tras los 3 días por 1 USD)
-        if (sub && Number(o.metadata?.premio) > 0 && !(sub.discounts?.length)) {
-          await stripe.subscriptions.update(sub.id, { discounts: [{ coupon: await cuponRegalo(Number(o.metadata.premio)) }] })
+        if (sub && Number(o.metadata?.premio) > 0) {
+          // Sin prueba, el descuento ya se aplicó al pagar (la sesión lo trae en total_details)
+          const yaAplicado = (o.total_details?.amount_discount ?? 0) > 0 || (sub.discounts?.length ?? 0) > 0
+          if (!yaAplicado) await stripe.subscriptions.update(sub.id, { discounts: [{ coupon: await cuponRegalo(Number(o.metadata.premio)) }] })
           await sb.from('regalo_navidad').update({ usado: true }).eq('email', String(o.metadata.email ?? ''))
         }
         break

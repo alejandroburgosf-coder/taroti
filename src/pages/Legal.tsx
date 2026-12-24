@@ -113,7 +113,7 @@ export function Terminos() {
       <p>La app es gratis. Hay planes de pago con más contenido:</p>
       <ul>
         <li><strong>Círculo Consciente:</strong> 33 USD al mes, 79 USD cada 3 meses o 139 USD cada 6 meses. La primera vez, los primeros 3 días cuestan 1 USD; desde el día 4 se cobra la forma de pago elegida.</li>
-        <li><strong>Regalo de Navidad:</strong> hasta el 6 de enero de 2027, cada correo puede abrir un regalo en la app. Siempre trae una tarjeta regalo de 10, 15, 20 o 25 USD, elegida al azar. Se descuenta una sola vez del primer cobro del Círculo, no se cambia por dinero y vale 48 horas desde que se abre.</li>
+        <li><strong>Regalo de Navidad:</strong> hasta el 6 de enero de 2027, cada correo puede abrir un regalo en la app. Siempre trae una tarjeta regalo de 10, 15, 20 o 25 USD, elegida al azar. Se descuenta una sola vez del primer cobro de cualquier plan, no se cambia por dinero y vale 48 horas desde que se abre.</li>
         <li><strong>Oferta de Reyes:</strong> quien se suscribe hasta el 6 de enero de 2027 a las 23:59 (hora de España) paga 59 USD cada 3 meses o 99 USD cada 6 meses, y mantiene ese precio mientras siga en el Círculo sin cancelar.</li>
         <li><strong>Plan Esencial:</strong> 97 USD al mes, o 197 USD cada 3 meses. El trimestral incluye además una meditación personalizada por cada trimestre pagado (lista en 24 a 48 horas desde que envías el formulario) y 4 directos de preguntas y respuestas con Alejandro (los lunes a las 20:00, hora de España). Las lecciones se abren día a día desde la compra.</li>
         <li><strong>Aquelarre Consciente:</strong> 997 USD por 6 meses de acompañamiento.</li>

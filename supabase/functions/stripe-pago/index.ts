@@ -1,7 +1,7 @@
 // Pago con Stripe DENTRO de Taroti. Solo para personas con sesión iniciada.
 // Acciones: abrir (crea el pago incrustado), confirmar (abre el plan al terminar),
 // estado (planes de Stripe de la persona), cancelar y reanudar.
-import { PRUEBA, REGALO, esPeriodo, sortearPremio, esPlan, guardarDesdeSuscripcion, precioDe, precioPrueba, sb, stripe, yaSeSuscribio } from '../_shared/stripe.ts'
+import { PRUEBA, REGALO, cuponRegalo, esPeriodo, sortearPremio, esPlan, guardarDesdeSuscripcion, precioDe, precioPrueba, sb, stripe, yaSeSuscribio } from '../_shared/stripe.ts'
 
 const ORIGENES = ['https://taroti.aleburgos.com', 'http://localhost:5173', 'http://localhost:4173']
 
@@ -62,7 +62,8 @@ Deno.serve(async (req) => {
         redirect_on_completion: 'if_required',
         return_url: `${base}/planes?pago={CHECKOUT_SESSION_ID}`,
         locale: 'es',
-        allow_promotion_codes: true,
+        // El regalo sin prueba se descuenta ya en este pago; con prueba, en el primer cobro tras los 3 días (lo hace stripe-aviso)
+        ...(premio && !conPrueba ? { discounts: [{ coupon: await cuponRegalo(premio) }] } : { allow_promotion_codes: true }),
         metadata: datos,
         subscription_data: {
           metadata: datos,
@@ -70,7 +71,7 @@ Deno.serve(async (req) => {
         },
         ...(conPrueba
           ? { custom_text: { submit: { message: `Hoy pagas 1 USD por tus primeros 3 días. Después se renueva solo al precio de tu plan${premio ? ` (con tu tarjeta regalo de ${premio / 100} USD descontada en el primer cobro)` : ''}. Te avisamos antes del cobro y cancelas cuando quieras desde la app.` } } }
-          : premio ? { custom_text: { submit: { message: `Tu tarjeta regalo de ${premio / 100} USD se descuenta en tu próximo cobro.` } } } : {}),
+          : premio ? { custom_text: { submit: { message: `Tu tarjeta regalo de ${premio / 100} USD ya está descontada.` } } } : {}),
       })
       return responder({ clientSecret: sesion.client_secret })
     }

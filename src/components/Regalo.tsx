@@ -68,7 +68,7 @@ export function TarjetaRegalo({ regalo, pequena = false, usar }: { regalo: Regal
       <span className="tr-lazo" aria-hidden="true">🎀</span>
       <p className="tr-titulo">Tarjeta regalo de Navidad</p>
       <p className="tr-importe">{regalo.importe / 100} USD</p>
-      <p className="tr-texto">de descuento en tu primer cobro del Círculo</p>
+      <p className="tr-texto">de descuento en tu primer cobro, en cualquier plan</p>
       <p className="tr-caduca">⏳ Vence en <strong>{falta}</strong></p>
       {usar && <button className="btn block tr-usar" onClick={usar.accion}>{usar.texto}</button>}
     </div>
@@ -136,7 +136,7 @@ export function RegaloNavidad({ cerrar }: { cerrar: () => void }) {
             <TarjetaRegalo regalo={regalo!} />
             {regaloVigente(regalo) ? (
               <>
-                <p className="small muted">Se aplica sola al pagar el Círculo. Sin códigos.</p>
+                <p className="small muted">Se aplica sola al pagar cualquier plan. Sin códigos.</p>
                 <button className="btn block btn-latido" onClick={usar}>🎁 Usar mi regalo ahora</button>
                 <button className="btn ghost block" onClick={cerrar}>Más tarde</button>
               </>
