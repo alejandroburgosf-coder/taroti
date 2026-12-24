@@ -61,7 +61,7 @@ function useFalta(hasta: string) {
   return `${dos(Math.floor(f / 36e5))}:${dos(Math.floor(f / 6e4) % 60)}:${dos(Math.floor(f / 1e3) % 60)}`
 }
 
-export function TarjetaRegalo({ regalo, pequena = false }: { regalo: Regalo; pequena?: boolean }) {
+export function TarjetaRegalo({ regalo, pequena = false, usar }: { regalo: Regalo; pequena?: boolean; usar?: { texto: string; accion: () => void } }) {
   const falta = useFalta(regalo.caduca)
   return (
     <div className={'tarjeta-regalo' + (pequena ? ' pequena' : '')}>
@@ -70,6 +70,7 @@ export function TarjetaRegalo({ regalo, pequena = false }: { regalo: Regalo; peq
       <p className="tr-importe">{regalo.importe / 100} USD</p>
       <p className="tr-texto">de descuento en tu primer cobro del Círculo</p>
       <p className="tr-caduca">⏳ Vence en <strong>{falta}</strong></p>
+      {usar && <button className="btn block tr-usar" onClick={usar.accion}>{usar.texto}</button>}
     </div>
   )
 }
@@ -170,4 +171,12 @@ export function RegaloNavidad({ cerrar }: { cerrar: () => void }) {
       </div>
     </div>
   )
+}
+
+// Recordatorio en «Hoy»: si tiene un regalo sin usar, se ve arriba con su botón
+export function RecordatorioRegalo() {
+  const regalo = useRegalo()
+  const nav = useNavigate()
+  if (!regaloVigente(regalo)) return null
+  return <TarjetaRegalo regalo={regalo} pequena usar={{ texto: '🎁 Usar mi regalo', accion: () => nav('/planes') }} />
 }

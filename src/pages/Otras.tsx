@@ -190,7 +190,7 @@ export function Planes() {
               <div className="stack" style={{ gap: 10, margin: '10px 0 14px' }}>
                 {oferta && <CuentaAtras hasta={OFERTA.hasta} nombre={OFERTA.nombre} />}
                 {regaloVigente(regalo) ? (
-                  <TarjetaRegalo regalo={regalo} pequena />
+                  <TarjetaRegalo regalo={regalo} pequena usar={{ texto: `🎁 Usar mi regalo con el plan ${elegido.nombre.toLowerCase()}`, accion: () => setConStripe({ plan: 'circulo', periodo, titulo: p.nombre }) }} />
                 ) : hayNavidad() && regalo === null ? (
                   <button className="regalo-aviso" onClick={() => setVerRegalo(true)}>🎁 Tienes un regalo de Navidad sin abrir · <u>Ábrelo</u></button>
                 ) : null}

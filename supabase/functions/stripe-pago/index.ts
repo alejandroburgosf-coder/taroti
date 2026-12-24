@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
         line_items: [{ price: precio, quantity: 1 }, ...(conPrueba ? [{ price: await precioPrueba(), quantity: 1 }] : [])],
         ...(cliente ? { customer: cliente } : { customer_email: email }),
         // Solo tarjeta (incluye Apple Pay y Google Pay). Sin Link, sin débitos bancarios.
-        payment_method_types: ['card'],
+        allowed_payment_method_types: ['card'],
         redirect_on_completion: 'if_required',
         return_url: `${base}/planes?pago={CHECKOUT_SESSION_ID}`,
         locale: 'es',

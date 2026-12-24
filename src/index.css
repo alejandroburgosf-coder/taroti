@@ -297,3 +297,4 @@ p { margin: 0; }
 @keyframes aparece { from { transform: scale(.7) rotate(-4deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes salta { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .regalo-caja, .regalo-aviso, .tarjeta-regalo { animation: none; } }
+.tr-usar { margin-top: 12px; background: #fff; color: var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,.12); }
