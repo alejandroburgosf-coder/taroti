@@ -54,6 +54,7 @@ export function Privacidad() {
         <li><strong>Tu nombre y tu correo:</strong> para crear tu cuenta, enviarte el código para entrar y saber qué plan tienes.</li>
         <li><strong>Los temas que eliges</strong> (amor, dinero…): son opcionales. Sirven para acompañarte mejor.</li>
         <li><strong>Si aceptas recibir correos:</strong> te enviamos tu carta, consejos y novedades de la escuela. Solo si marcaste esa casilla.</li>
+        <li><strong>Tu meditación personalizada (Plan Esencial trimestral):</strong> las respuestas de tu formulario (cómo quieres que te llamemos y lo que nos cuentas de tu momento) se usan solo para crear tu meditación. Las guardamos mientras tengas el plan y las borramos si nos lo pides.</li>
         <li><strong>Tus pagos:</strong> el pago lo hace Stripe (o Hotmart, si pagaste por ahí). Nosotros solo recibimos tu correo, el plan y si está activo. Nunca vemos tu tarjeta.</li>
         <li><strong>Tu fecha de nacimiento</strong> (para tu Arcano del Alma) y tu racha de días: se quedan solo en tu móvil. No nos llegan.</li>
       </ul>
@@ -70,7 +71,9 @@ export function Privacidad() {
         <li><strong>Supabase:</strong> guarda tu cuenta y tu plan.</li>
         <li><strong>Resend:</strong> envía el correo con tu código.</li>
         <li><strong>HighLevel:</strong> envía los correos de la escuela si los aceptaste, y da acceso al portal de cursos.</li>
-        <li><strong>Stripe:</strong> cobra los planes (tarjeta, Apple Pay, Google Pay y PayPal).</li>
+        <li><strong>Stripe:</strong> cobra los planes (tarjeta, Apple Pay y Google Pay).</li>
+        <li><strong>Anthropic (Claude):</strong> escribe el texto de las meditaciones personalizadas a partir de tus respuestas. No usa tus datos para entrenar sus modelos.</li>
+        <li><strong>ElevenLabs:</strong> pone la voz de Alejandro a tu meditación personalizada.</li>
         <li><strong>Hotmart:</strong> cobró los planes de quien pagó antes por esa vía.</li>
         <li><strong>Vimeo:</strong> reproduce las meditaciones (sin rastreo).</li>
         <li><strong>GitHub Pages:</strong> aloja la app.</li>
@@ -112,7 +115,7 @@ export function Terminos() {
         <li><strong>Círculo Consciente:</strong> 33 USD al mes, 79 USD cada 3 meses o 139 USD cada 6 meses. La primera vez, los primeros 3 días cuestan 1 USD; desde el día 4 se cobra la forma de pago elegida.</li>
         <li><strong>Regalo de Navidad:</strong> hasta el 6 de enero de 2027, cada correo puede abrir un regalo en la app. Siempre trae una tarjeta regalo de 10, 15, 20 o 25 USD, elegida al azar. Se descuenta una sola vez del primer cobro del Círculo, no se cambia por dinero y vale 48 horas desde que se abre.</li>
         <li><strong>Oferta de Reyes:</strong> quien se suscribe hasta el 6 de enero de 2027 a las 23:59 (hora de España) paga 59 USD cada 3 meses o 99 USD cada 6 meses, y mantiene ese precio mientras siga en el Círculo sin cancelar.</li>
-        <li><strong>Familia Consciente:</strong> 97 USD al mes.</li>
+        <li><strong>Plan Esencial:</strong> 97 USD al mes, o 197 USD cada 3 meses. El trimestral incluye además una meditación personalizada por cada trimestre pagado (lista en 24 a 48 horas desde que envías el formulario) y 4 directos de preguntas y respuestas con Alejandro (los lunes a las 20:00, hora de España). Las lecciones se abren día a día desde la compra.</li>
         <li><strong>Aquelarre Consciente:</strong> 997 USD por 6 meses de acompañamiento.</li>
       </ul>
       <p>Los planes se renuevan solos al final de cada periodo (1, 3 o 6 meses) hasta que los canceles. Antes de que terminen esos 3 días te avisamos por correo. Puedes cancelar cuando quieras desde la app, también durante los primeros 3 días, y no se cobra nada más. Al cancelar, sigues teniendo acceso hasta el final del periodo que ya pagaste.</p>

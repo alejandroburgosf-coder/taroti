@@ -50,7 +50,7 @@ export function PagoDentro({ url, titulo, cerrar, incrustado = true }: { url: st
 // Tarjeta, Apple Pay, Google Pay y PayPal. Sin Link (pedía códigos por SMS).
 
 type Respuesta = { error?: string; clientSecret?: string; listo?: boolean; estado?: string; planes?: PlanServidor[] }
-export type PlanServidor = { plan: 'circulo' | 'familia' | 'aquelarre'; estado: 'activo' | 'cancelado' | 'revocado'; hasta: string; via: 'stripe' | 'hotmart' | 'otro' }
+export type PlanServidor = { plan: 'circulo' | 'familia' | 'esencial' | 'aquelarre'; estado: 'activo' | 'cancelado' | 'revocado'; hasta: string; via: 'stripe' | 'hotmart' | 'otro' }
 
 export async function llamarPago(accion: string, datos: Record<string, unknown> = {}): Promise<Respuesta> {
   if (!supabase) return { error: 'Muy pronto disponible.' }
@@ -77,7 +77,7 @@ export async function esperarPlan(recargar: () => Promise<number>, sesion?: stri
   return false
 }
 
-export function PagoStripe({ plan, periodo = 'mensual', titulo, emailInicial, cerrar }: { plan: 'circulo' | 'familia'; periodo?: string; titulo: string; emailInicial?: string; cerrar: () => void }) {
+export function PagoStripe({ plan, periodo = 'mensual', titulo, emailInicial, cerrar }: { plan: 'circulo' | 'familia' | 'esencial'; periodo?: string; titulo: string; emailInicial?: string; cerrar: () => void }) {
   const { email, recargar } = useAcceso()
   const caja = useRef<HTMLDivElement>(null)
   const [fase, setFase] = useState<'cargando' | 'pagando' | 'abriendo' | 'listo' | 'error'>('cargando')
@@ -148,7 +148,7 @@ export function PagoStripe({ plan, periodo = 'mensual', titulo, emailInicial, ce
             <img className="avatar" src="/taroti.png" alt="" width={96} height={96} />
             <h2>¡Bienvenida al {titulo}!</h2>
             <p className="muted">Tu plan ya está abierto. Te llega el recibo a {email}.</p>
-            <button className="btn block" onClick={cerrar}>Empezar</button>
+            <button className="btn block" onClick={() => { cerrar(); if (plan === 'esencial') location.assign('/esencial?formulario=1') }}>{plan === 'esencial' ? 'Ir a mi Formación' : 'Empezar'}</button>
           </div>
         )}
         {fase === 'error' && (
@@ -192,7 +192,7 @@ export function MiPlan({ cerrar }: { cerrar: () => void }) {
   }
 
   const fecha = (d: string) => new Date(d).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })
-  const nombre: Record<string, string> = { circulo: 'Círculo Consciente', familia: 'Familia Consciente', aquelarre: 'Aquelarre Consciente' }
+  const nombre: Record<string, string> = { circulo: 'Círculo Consciente', familia: 'Familia Consciente', esencial: 'Plan Esencial', aquelarre: 'Aquelarre Consciente' }
 
   if (hotmart) return <PagoDentro url={HOTMART_COMPRAS} titulo="Mi plan en Hotmart" incrustado={false} cerrar={() => setHotmart(false)} />
   return (

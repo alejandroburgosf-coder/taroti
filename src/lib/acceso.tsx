@@ -5,7 +5,7 @@ import { SUPABASE, type Plan } from '../config'
 // Cuenta de la persona (correo + código de 6 números) y planes de pago que tiene activos.
 export const supabase = SUPABASE.url && SUPABASE.clave ? createClient(SUPABASE.url, SUPABASE.clave) : null
 
-const NIVEL: Record<Plan, number> = { gratis: 0, circulo: 1, familia: 2, aquelarre: 3 }
+const NIVEL: Record<Plan, number> = { gratis: 0, circulo: 1, familia: 2, esencial: 2, aquelarre: 3 }
 const CLAVE_NIVEL = 'taroti.nivel'
 
 type Acceso = {

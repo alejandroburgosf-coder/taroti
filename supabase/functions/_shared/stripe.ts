@@ -9,7 +9,7 @@ export const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', {
 
 export const sb: SupabaseClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 
-export type PlanPago = 'circulo' | 'familia'
+export type PlanPago = 'circulo' | 'familia' | 'esencial'
 export type Periodo = 'mensual' | 'trimestral' | 'semestral'
 
 // Cada precio vive en Stripe y se encuentra por su «lookup key».
@@ -23,6 +23,12 @@ export const PRECIOS: Record<PlanPago, Partial<Record<Periodo, Precio>>> = {
   },
   familia: {
     mensual: { clave: 'taroti_familia_mensual_usd', nombre: 'Taroti · Familia Consciente', centavos: 9700, meses: 1 },
+  },
+  // Esencial: las lecciones de la Formación Esencial (y el Círculo).
+  // Trimestral: además, 1 meditación personalizada por trimestre y los 4 directos de preguntas y respuestas.
+  esencial: {
+    mensual: { clave: 'taroti_esencial_mensual_usd', nombre: 'Taroti · Plan Esencial', centavos: 9700, meses: 1 },
+    trimestral: { clave: 'taroti_esencial_trimestral_usd', nombre: 'Taroti · Plan Esencial', centavos: 19700, meses: 3 },
   },
 }
 
@@ -65,7 +71,7 @@ export async function cuponRegalo(centavos: number): Promise<string> {
 export const PRUEBA = { clave: 'taroti_prueba_3dias_usd', nombre: 'Taroti · Primeros 3 días', centavos: 100, dias: 3 }
 
 export function esPlan(p: unknown): p is PlanPago {
-  return p === 'circulo' || p === 'familia'
+  return p === 'circulo' || p === 'familia' || p === 'esencial'
 }
 export function esPeriodo(p: unknown): p is Periodo {
   return p === 'mensual' || p === 'trimestral' || p === 'semestral'
@@ -153,6 +159,7 @@ export async function guardarDesdeSuscripcion(sub: Stripe.Subscription, motivo: 
     hasta: hasta.toISOString(),
     stripe_sub: sub.id,
     stripe_cliente: cliente,
+    inicio: new Date(sub.start_date * 1000).toISOString(),
     actualizado: ahora.toISOString(),
   })
   if (error) throw error

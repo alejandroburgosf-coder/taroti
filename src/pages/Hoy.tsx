@@ -6,6 +6,7 @@ import { Cabecera } from '../components/Marco'
 import { ENLACES } from '../config'
 import { cartaDeLaSemana, cartaDelDia, consejoDelDia } from '../data/cartas'
 import { useEstado } from '../lib/estado'
+import { useAcceso } from '../lib/acceso'
 import { RecordatorioRegalo, RegaloNavidad, useRegaloAutomatico } from '../components/Regalo'
 
 function saludo() {
@@ -30,6 +31,7 @@ export default function Hoy() {
   const [verSemana, setVerSemana] = useState(false)
   const { puede, instalar, abierta, cerrar } = useInstalar()
   const regaloAuto = useRegaloAutomatico()
+  const { nivel } = useAcceso()
   const hechos = [hoy.carta, hoy.consejo, hoy.respira].filter(Boolean).length
 
   return (
@@ -125,6 +127,14 @@ export default function Hoy() {
         <span style={{ flex: 1 }}><strong>Medita con Alejandro</strong><br /><span className="small muted">Meditaciones guiadas · 🔒 Círculo</span></span>
         <span aria-hidden="true" style={{ fontWeight: 900, color: 'var(--primary)' }}>›</span>
       </Link>
+
+      {nivel >= 2 && (
+        <Link to="/esencial" className="card row" style={{ textDecoration: 'none', color: 'inherit', background: 'var(--sky)', border: 'none' }}>
+          <span style={{ fontSize: 30 }} aria-hidden="true">📚</span>
+          <span style={{ flex: 1 }}><strong>Tu Formación Esencial</strong><br /><span className="small muted">Lecciones, directos y tu meditación</span></span>
+          <span aria-hidden="true">›</span>
+        </Link>
+      )}
 
       <section className="grid2">
         <Link to="/arcano" className="tile" style={{ background: 'var(--peach)' }}>

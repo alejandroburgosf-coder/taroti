@@ -10,6 +10,7 @@ import Hoy from './pages/Hoy'
 import Meditacion from './pages/Meditacion'
 import Arcano from './pages/Arcano'
 import Circulo from './pages/Circulo'
+import Esencial, { Revisar } from './pages/Esencial'
 import { Aprender, Familia, Meditaciones, Perfil, Planes, Respira } from './pages/Otras'
 import { AvisoCookies, Cookies, Creditos, Devoluciones, Privacidad, Terminos } from './pages/Legal'
 
@@ -42,6 +43,8 @@ function Rutas() {
         <Route path="/meditaciones" element={<ConCuenta><Meditaciones /></ConCuenta>} />
         <Route path="/meditacion/:id" element={<ConCuenta><Meditacion /></ConCuenta>} />
         <Route path="/circulo" element={<ConCuenta><Circulo /></ConCuenta>} />
+        <Route path="/esencial" element={<ConCuenta><Esencial /></ConCuenta>} />
+        <Route path="/revisar" element={<ConCuenta><Revisar /></ConCuenta>} />
         <Route path="/arcano" element={<ConCuenta><Arcano /></ConCuenta>} />
         <Route path="/respira" element={<ConCuenta><Respira /></ConCuenta>} />
         <Route path="*" element={<Navigate to="/" replace />} />

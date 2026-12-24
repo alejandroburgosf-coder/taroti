@@ -13,6 +13,7 @@ export const ENLACES = {
     // Hotmart (se abren DENTRO de la app). Producto Círculo 9378530, Familia 9384752.
     circulo: 'https://pay.hotmart.com/U109129328B',
     familia: 'https://pay.hotmart.com/Q109137242Q',
+    esencial: '',
     // Aquelarre = Formación Completa: se paga por Stripe (Stripe no deja incrustarse, abre aparte)
     aquelarre: '',
   },
@@ -36,7 +37,7 @@ export const EMPRESA = {
 // Los planes Círculo y Familia se pagan con Stripe dentro de Taroti.
 export const STRIPE = {
   clavePublica: 'pk_live_51NmNwMLF1f47T1AjZblAOSSjWFixK8xyQm7HkZ3SLzgKQSO8MOKl6BpQ6pQnvW1jqyhvgkfkBR6lT35zMSyg4GVx00ZLtP1eKe',
-  planes: ['circulo', 'familia'] as string[],
+  planes: ['circulo', 'familia', 'esencial'] as string[],
 }
 
 // Zona de compras de Hotmart (para quien ya pagó por Hotmart): ahí cada persona cancela su suscripción o pide el reembolso
@@ -49,7 +50,7 @@ export const OFERTA = {
   precios: { trimestral: 59, semestral: 99 } as Partial<Record<'mensual' | 'trimestral' | 'semestral', number>>,
 }
 
-export type Plan = 'gratis' | 'circulo' | 'familia' | 'aquelarre'
+export type Plan = 'gratis' | 'circulo' | 'familia' | 'esencial' | 'aquelarre'
 
 export const PLANES: {
   id: Exclude<Plan, 'gratis'>
@@ -59,7 +60,10 @@ export const PLANES: {
   color: string
   destacado?: boolean
   // Formas de pago (cobro cada N meses). Se muestran por semana, con el cobro real bien claro.
-  periodos?: { id: 'mensual' | 'trimestral' | 'semestral'; nombre: string; total: number; meses: number; destacado?: boolean }[]
+  periodos?: { id: 'mensual' | 'trimestral' | 'semestral'; nombre: string; total: number; meses: number; destacado?: boolean; antes?: number }[]
+  // Lo que se suma al elegir la forma trimestral
+  extraTrimestral?: string[]
+  etiqueta?: string
   // Primeros 3 días por 1 USD (solo la primera vez)
   prueba?: boolean
   // Oculto en la pantalla de planes (p. ej. mientras su contenido no esté dentro de la app)
@@ -82,14 +86,18 @@ export const PLANES: {
     incluye: ['Lectura de la semana: 3 cartas cada lunes', 'Ritual de luna nueva y luna llena con el Tarot', 'Todas las meditaciones guiadas por Alejandro', 'La lectura completa de tu Arcano del Alma y su ritual'],
   },
   {
-    id: 'familia',
-    nombre: 'Familia Consciente',
+    id: 'esencial',
+    nombre: 'Plan Esencial',
     precio: '97 USD',
     periodo: 'al mes',
     color: 'var(--sky)',
-    oculto: true, // vuelve a la venta cuando Origen, Canal y los talleres estén dentro de la app
-    incluye: ['Todo el Círculo', 'Cursos Origen y Canal', 'Talleres de Pareja, Abundancia e Intuición'],
-    nota: 'Sin acompañamiento de Alejandro',
+    etiqueta: 'Aprende Tarot',
+    periodos: [
+      { id: 'mensual', nombre: 'Mensual', total: 97, meses: 1 },
+      { id: 'trimestral', nombre: 'Trimestral', total: 197, meses: 3, destacado: true, antes: 297 },
+    ],
+    incluye: ['La Formación Esencial: 21 lecciones que se abren solas, a tu ritmo', 'Aprende a leerte el Tarot desde cero', 'Todo el Círculo Consciente incluido'],
+    extraTrimestral: ['🎙️ Una meditación personalizada cada trimestre, hecha para ti, con tu nombre y la voz de Alejandro', '🎥 4 directos de preguntas y respuestas con Alejandro (lunes 20:00, hora de España)'],
   },
   {
     id: 'aquelarre',
@@ -103,8 +111,8 @@ export const PLANES: {
 ]
 
 export const CURSOS: { id: string; nombre: string; desc: string; color: string; emoji: string; planes: Plan[] }[] = [
-  { id: 'regalos', nombre: 'Regalos gratis', desc: 'Tu Arcano Personal, test de intuición y taller gratis', color: 'var(--peach)', emoji: '🎁', planes: ['gratis', 'circulo', 'familia', 'aquelarre'] },
-  { id: 'circulo', nombre: 'Rituales de luna', desc: 'Un ritual guiado cada luna', color: 'var(--mint)', emoji: '🌙', planes: ['circulo', 'familia'] },
+  { id: 'regalos', nombre: 'Regalos gratis', desc: 'Tu Arcano Personal, test de intuición y taller gratis', color: 'var(--peach)', emoji: '🎁', planes: ['gratis', 'circulo', 'familia', 'esencial', 'aquelarre'] },
+  { id: 'circulo', nombre: 'Rituales de luna', desc: 'Un ritual guiado cada luna', color: 'var(--mint)', emoji: '🌙', planes: ['circulo', 'familia', 'esencial'] },
   { id: 'origen', nombre: 'Origen', desc: 'Las bases del tarot consciente', color: 'var(--lilac)', emoji: '🌱', planes: ['familia', 'aquelarre'] },
   { id: 'canal', nombre: 'Canal', desc: 'Lectura intuitiva paso a paso', color: 'var(--sky)', emoji: '✨', planes: ['familia', 'aquelarre'] },
   { id: 'pareja', nombre: 'Pareja', desc: 'El tarot para entender tus vínculos', color: 'var(--peach)', emoji: '💞', planes: ['familia', 'aquelarre'] },

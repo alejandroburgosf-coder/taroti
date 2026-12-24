@@ -94,7 +94,7 @@ export function YaTengoElPlan({ plan, emailPerfil, alAbrir }: { plan: Plan; emai
   const { email, recargar, salir } = useAcceso()
   const [mensaje, setMensaje] = useState('')
   const [otro, setOtro] = useState(false)
-  const nivelPlan = { gratis: 0, circulo: 1, familia: 2, aquelarre: 3 }[plan]
+  const nivelPlan = { gratis: 0, circulo: 1, familia: 2, esencial: 2, aquelarre: 3 }[plan]
 
   async function revisar() {
     const n = await recargar()

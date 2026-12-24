@@ -146,8 +146,8 @@ export function Planes() {
     return base + (base.includes('?') ? '&' : '?') + q.toString()
   }
   const [pagando, setPagando] = useState<{ url: string; titulo: string } | null>(null)
-  const [conStripe, setConStripe] = useState<{ plan: 'circulo' | 'familia'; periodo: string; titulo: string } | null>(null)
-  const [periodo, setPeriodo] = useState<string>('semestral')
+  const [conStripe, setConStripe] = useState<{ plan: 'circulo' | 'familia' | 'esencial'; periodo: string; titulo: string } | null>(null)
+  const [periodos, setPeriodos] = useState<Record<string, string>>({ circulo: 'semestral', esencial: 'trimestral' })
   const regalo = useRegalo()
   const [verRegalo, setVerRegalo] = useState(false)
   const descuento = regaloVigente(regalo) ? regalo.importe / 100 : 0
@@ -179,9 +179,9 @@ export function Planes() {
           <h2>{p.nombre}</h2>
           {!p.periodos && <p className="mt8"><span className="precio">{p.precio}</span> <span className="muted">{p.periodo}</span></p>}
           {p.periodos && (() => {
-            const oferta = Date.now() <= OFERTA.hasta
+            const oferta = p.id === 'circulo' && Date.now() <= OFERTA.hasta
             const precioDe = (x: { id: string; total: number }) => (oferta && OFERTA.precios[x.id as 'trimestral']) || x.total
-            const elegido = p.periodos.find((x) => x.id === periodo) ?? p.periodos[0]
+            const elegido = p.periodos.find((x) => x.id === periodos[p.id]) ?? p.periodos[0]
             const semanas = (m: number) => (m * 52) / 12
             const usd = (n: number) => n.toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
             const cada = (m: number) => (m === 1 ? 'cada mes' : `cada ${m} meses`)
@@ -189,8 +189,8 @@ export function Planes() {
             return (
               <div className="stack" style={{ gap: 10, margin: '10px 0 14px' }}>
                 {oferta && <CuentaAtras hasta={OFERTA.hasta} nombre={OFERTA.nombre} />}
-                {regaloVigente(regalo) ? (
-                  <TarjetaRegalo regalo={regalo} pequena usar={{ texto: `🎁 Usar mi regalo con el plan ${elegido.nombre.toLowerCase()}`, accion: () => setConStripe({ plan: 'circulo', periodo, titulo: p.nombre }) }} />
+                {p.id !== 'circulo' ? null : regaloVigente(regalo) ? (
+                  <TarjetaRegalo regalo={regalo} pequena usar={{ texto: `🎁 Usar mi regalo con el plan ${elegido.nombre.toLowerCase()}`, accion: () => setConStripe({ plan: 'circulo', periodo: elegido.id, titulo: p.nombre }) }} />
                 ) : hayNavidad() && regalo === null ? (
                   <button className="regalo-aviso" onClick={() => setVerRegalo(true)}>🎁 Tienes un regalo de Navidad sin abrir · <u>Ábrelo</u></button>
                 ) : null}
@@ -199,6 +199,7 @@ export function Planes() {
                   {p.periodos.map((x) => {
                     const total = precioDe(x)
                     const rebajado = total < x.total
+                    const tachado = rebajado ? x.total : x.antes
                     const ahorro = Math.round((1 - total / (mensual * x.meses)) * 100)
                     return (
                       <button
@@ -206,18 +207,18 @@ export function Planes() {
                         role="radio"
                         aria-checked={x.id === elegido.id}
                         className={'periodo' + (x.id === elegido.id ? ' activo' : '') + (x.destacado ? ' estrella' : '')}
-                        onClick={() => setPeriodo(x.id)}
+                        onClick={() => setPeriodos((s) => ({ ...s, [p.id]: x.id }))}
                       >
                         {x.destacado && <span className="periodo-cinta">⭐ Más elegido</span>}
                         <span className="periodo-punto" aria-hidden="true" />
                         <span className="stack" style={{ gap: 2, alignItems: 'flex-start', flex: 1 }}>
                           <strong>{x.nombre}{ahorro > 0 && <span className="periodo-ahorro">−{ahorro} %</span>}</strong>
                           <span className="small muted">
-                            {rebajado && <s>{x.total} USD</s>} <strong className={rebajado ? 'rebajado' : ''}>{total} USD</strong> {cada(x.meses)}
+                            {tachado && <s>{tachado} USD</s>} <strong className={rebajado ? 'rebajado' : ''}>{total} USD</strong> {cada(x.meses)}
                           </span>
                         </span>
                         <span className="periodo-semana">
-                          {rebajado && <s className="small muted">{usd(x.total / semanas(x.meses))}</s>}
+                          {tachado && <s className="small muted">{usd(tachado / semanas(x.meses))}</s>}
                           <strong>{usd(total / semanas(x.meses))} USD</strong>
                           <span className="small muted">/semana</span>
                         </span>
@@ -225,9 +226,15 @@ export function Planes() {
                     )
                   })}
                 </div>
-                <p className="small center" style={{ margin: 0 }}>
+                {p.extraTrimestral && (
+                  <div className={'extra-trimestral' + (elegido.id === 'trimestral' ? ' activo' : '')}>
+                    <p className="small" style={{ margin: '0 0 6px', fontWeight: 800 }}>{elegido.id === 'trimestral' ? '✨ Con el trimestral, además:' : '✨ Con el trimestral sumas:'}</p>
+                    {p.extraTrimestral.map((t) => <p key={t} className="small" style={{ margin: '4px 0' }}>{t}</p>)}
+                  </div>
+                )}
+                {precioDe(elegido) / (elegido.meses * 30.4) < 1.5 && <p className="small center" style={{ margin: 0 }}>
                   ☕ Menos que un café: <strong>{usd(precioDe(elegido) / (elegido.meses * 30.4))} USD al día</strong>
-                </p>
+                </p>}
                 {oferta && precioDe(elegido) < elegido.total && (
                   <p className="small center" style={{ margin: 0 }}>🔒 Te quedas este precio mientras sigas en el Círculo.</p>
                 )}
@@ -247,8 +254,8 @@ export function Planes() {
             </EnlaceExterno>
           ) : STRIPE.clavePublica && STRIPE.planes.includes(p.id) ? (
             <>
-              <button className={'btn block' + (p.prueba ? ' btn-latido' : '')} onClick={() => setConStripe({ plan: p.id as 'circulo' | 'familia', periodo: p.periodos ? periodo : 'mensual', titulo: p.nombre })}>
-                {p.prueba ? '🎁 Empezar por 1 USD' : `Elegir ${p.nombre.split(' ')[0]}`}
+              <button className={'btn block' + (p.prueba ? ' btn-latido' : '')} onClick={() => setConStripe({ plan: p.id as 'circulo' | 'familia' | 'esencial', periodo: p.periodos ? (periodos[p.id] ?? p.periodos[0].id) : 'mensual', titulo: p.nombre })}>
+                {p.prueba ? '🎁 Empezar por 1 USD' : p.id === 'esencial' ? '📚 Empezar mi Formación' : `Elegir ${p.nombre.split(' ')[0]}`}
               </button>
               <p className="confianza small">🔒 Pago seguro · ✋ Cancelas en 2 toques · 💌 Aviso antes del cobro</p>
             </>
