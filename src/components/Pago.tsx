@@ -3,7 +3,7 @@ import { useAcceso } from '../lib/acceso'
 
 // Pago de Hotmart DENTRO de la app: la página de pago se abre en una hoja a pantalla completa
 // (checkoutMode=2 es el modo «incrustado» de Hotmart). La persona no sale de Taroti.
-export function PagoDentro({ url, titulo, cerrar }: { url: string; titulo: string; cerrar: () => void }) {
+export function PagoDentro({ url, titulo, cerrar, incrustado = true }: { url: string; titulo: string; cerrar: () => void; incrustado?: boolean }) {
   const { recargar } = useAcceso()
   const [cargada, setCargada] = useState(false)
 
@@ -19,14 +19,14 @@ export function PagoDentro({ url, titulo, cerrar }: { url: string; titulo: strin
     cerrar()
   }
 
-  const src = url + (url.includes('?') ? '&' : '?') + 'checkoutMode=2'
+  const src = incrustado ? url + (url.includes('?') ? '&' : '?') + 'checkoutMode=2' : url
   return (
     <div className="pago" role="dialog" aria-modal="true" aria-label={titulo}>
       <header className="pago-barra">
         <button className="btn ghost small" onClick={terminar}>← Volver a Taroti</button>
         <strong className="small">🔒 {titulo}</strong>
       </header>
-      {!cargada && <p className="center muted mt16">Cargando el pago seguro…</p>}
+      {!cargada && <p className="center muted mt16">Cargando…</p>}
       <iframe
         title={titulo}
         src={src}

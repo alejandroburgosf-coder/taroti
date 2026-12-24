@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { HojaInstalar, useInstalar } from '../components/Instalar'
-import { Cabecera, EnlaceExterno } from '../components/Marco'
+import { Cabecera, EnlaceExterno, toast } from '../components/Marco'
 import { CURSOS, ENLACES, HOTMART_COMPRAS, MEDITACIONES, PLANES } from '../config'
 import { EnlacesLegales } from './Legal'
 import { useEstado } from '../lib/estado'
@@ -13,45 +13,47 @@ import { PagoDentro } from '../components/Pago'
 
 export function Familia() {
   const canales = [
-    { n: 'Carta del día', e: '☀️', c: 'var(--butter)' },
-    { n: 'Carta de la semana', e: '🌈', c: 'var(--lilac)' },
-    { n: 'Consejo de Taroti', e: '💬', c: 'var(--mint)' },
-    { n: 'Directos', e: '🎥', c: 'var(--lilac)' },
+    { n: 'Carta del día', e: '☀️', c: 'var(--butter)', a: 'carta-dia' },
+    { n: 'Carta de la semana', e: '🌈', c: 'var(--lilac)', a: 'carta-semana' },
+    { n: 'Consejo de Taroti', e: '💬', c: 'var(--mint)', a: 'consejo' },
   ]
   return (
     <main className="app stack">
       <Cabecera titulo="Tu familia" sub="Familia Tarot Consciente" />
       <section className="card" style={{ background: 'linear-gradient(135deg, var(--lilac), var(--peach))', border: 'none' }}>
         <h2>Tu casa del tarot consciente 💜</h2>
-        <p className="mt8">Cada día publicamos tu carta, un consejo de Taroti y los avisos de los directos. Entra cuando quieras para verlos.</p>
-        <EnlaceExterno href={ENLACES.comunidad} className="btn block mt16">Ver el contenido de hoy</EnlaceExterno>
-        <p className="small muted mt8 center">Se abre el portal de la escuela. Entra con tu mismo correo.</p>
+        <p className="mt8">Cada día tienes aquí tu carta, un consejo de Taroti y los directos con Alejandro.</p>
+        <Link to="/" className="btn block mt16">Ver el contenido de hoy</Link>
       </section>
       <h2 className="mt8">Lo que encontrarás</h2>
       <div className="grid2">
         {canales.map((x) => (
-          <EnlaceExterno key={x.n} href={ENLACES.comunidad} className="tile" style={{ background: x.c }}>
+          <Link key={x.n} to={'/#' + x.a} className="tile" style={{ background: x.c }}>
             <span className="emoji" aria-hidden="true">{x.e}</span>
             <span>{x.n}</span>
-          </EnlaceExterno>
+          </Link>
         ))}
+        <a href="#directos" className="tile" style={{ background: 'var(--sky)' }} onClick={(e) => { e.preventDefault(); document.getElementById('directos')?.scrollIntoView({ behavior: 'smooth' }) }}>
+          <span className="emoji" aria-hidden="true">🎥</span>
+          <span>Directos</span>
+        </a>
       </div>
-      {ENLACES.whatsappAvisos && (
-        <EnlaceExterno href={ENLACES.whatsappAvisos} className="btn white block">Recibe los avisos por WhatsApp</EnlaceExterno>
-      )}
-      <EnlaceExterno href={ENLACES.instagram} className="btn white block">Síguenos en Instagram</EnlaceExterno>
+      <section id="directos" className="card stack" style={{ background: 'var(--sky)', border: 'none', gap: 8 }}>
+        <p className="label">🎥 Directos</p>
+        <h3>{ENLACES.directo.titulo}</h3>
+        <p className="small">{ENLACES.directo.cuando}</p>
+        <p className="small muted">Te avisaremos aquí del próximo directo. Las grabaciones quedarán dentro de la app.</p>
+      </section>
     </main>
   )
 }
 
 export function Aprender() {
+  const nav = useNavigate()
+  const destino: Record<string, string> = { regalos: '/arcano', circulo: '/circulo' }
   return (
     <main className="app stack">
       <Cabecera titulo="Aprender" sub="Tus cursos y regalos" />
-      <EnlaceExterno href={ENLACES.testIntuicion} className="card row" style={{ textDecoration: 'none', color: 'inherit', background: 'var(--mint)', border: 'none' }}>
-        <span style={{ fontSize: 30 }} aria-hidden="true">🧭</span>
-        <span><strong>Test gratis: ¿cómo está tu intuición?</strong><br /><span className="small muted">3 minutos · resultado al momento</span></span>
-      </EnlaceExterno>
       <Link to="/meditaciones" className="card row" style={{ textDecoration: 'none', color: 'inherit', background: 'var(--lilac)', border: 'none' }}>
         <span style={{ fontSize: 30 }} aria-hidden="true">🧘</span>
         <span style={{ flex: 1 }}><strong>Meditaciones guiadas</strong><br /><span className="small muted">{MEDITACIONES.length} meditaciones con la voz de Alejandro</span></span>
@@ -59,14 +61,15 @@ export function Aprender() {
       </Link>
       <div className="grid2">
         {CURSOS.map((c) => (
-          <EnlaceExterno key={c.id} href={ENLACES.portal} className="tile" style={{ background: c.color }}>
+          <button key={c.id} className="tile" style={{ background: c.color, textAlign: 'left' }}
+            onClick={() => (destino[c.id] ? nav(destino[c.id]) : toast('Muy pronto dentro de la app ✨'))}>
             {!c.planes.includes('gratis') && <span className="candado" aria-label="Con plan">🔑</span>}
             <span className="emoji" aria-hidden="true">{c.emoji}</span>
             <span>{c.nombre}<br /><span className="small muted" style={{ fontWeight: 600 }}>{c.desc}</span></span>
-          </EnlaceExterno>
+          </button>
         ))}
       </div>
-      <p className="small muted center">🔑 Incluido en la Familia Consciente o el Aquelarre. Entra al portal con tu mismo correo.</p>
+      <p className="small muted center">🔑 Incluido en tu plan. Todo se ve dentro de Taroti.</p>
     </main>
   )
 }
@@ -182,6 +185,7 @@ export function Perfil() {
   const { perfil, cerrarSesion, racha } = useEstado()
   const { email, nivel, salir, borrarMiCuenta } = useAcceso()
   const [borrando, setBorrando] = useState(false)
+  const [gestionar, setGestionar] = useState(false)
   async function borrarCuenta() {
     await borrarMiCuenta()
     Object.keys(localStorage).filter((k) => k.startsWith('taroti.')).forEach((k) => localStorage.removeItem(k))
@@ -204,7 +208,8 @@ export function Perfil() {
       </section>
       {puede && <button className="btn white block" onClick={instalar}>📲 Instalar Taroti en mi móvil</button>}
       <Link className="btn white block" to="/planes">Ver planes</Link>
-      {nivel > 0 && <a className="btn white block" href={HOTMART_COMPRAS} target="_blank" rel="noopener noreferrer">Cancelar o gestionar mi plan</a>}
+      {nivel > 0 && <button className="btn white block" onClick={() => setGestionar(true)}>Cancelar o gestionar mi plan</button>}
+      {gestionar && <PagoDentro url={HOTMART_COMPRAS} titulo="Mi plan en Hotmart" incrustado={false} cerrar={() => setGestionar(false)} />}
       <button className="btn white block" onClick={async () => { await salir(); cerrarSesion(); nav('/bienvenida', { replace: true }) }}>Cerrar sesión</button>
       {!borrando ? (
         <button className="btn ghost block" onClick={() => setBorrando(true)}>Borrar mi cuenta</button>

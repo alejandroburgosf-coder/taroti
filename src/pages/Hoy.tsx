@@ -1,8 +1,8 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { Carta } from '../components/Carta'
 import { HojaInstalar, useInstalar } from '../components/Instalar'
-import { Cabecera, EnlaceExterno } from '../components/Marco'
+import { Cabecera } from '../components/Marco'
 import { ENLACES } from '../config'
 import { cartaDeLaSemana, cartaDelDia, consejoDelDia } from '../data/cartas'
 import { useEstado } from '../lib/estado'
@@ -18,6 +18,13 @@ export default function Hoy() {
   const { perfil, hoy, marcar } = useEstado()
   const carta = cartaDelDia()
   const [semana] = useState(() => cartaDeLaSemana())
+  const { hash } = useLocation()
+  // Desde «Familia» se llega a una sección concreta (#carta-dia, #carta-semana, #consejo)
+  useEffect(() => {
+    if (!hash) return
+    const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
+    return () => clearTimeout(t)
+  }, [hash])
   const consejo = consejoDelDia()
   const [verSemana, setVerSemana] = useState(false)
   const { puede, instalar, abierta, cerrar } = useInstalar()
@@ -34,7 +41,7 @@ export default function Hoy() {
         </div>
         <div className="barra mt8"><i style={{ width: `${(hechos / 3) * 100}%` }} /></div>
         <div className="ritual mt16">
-          <a className="ritual-item" href="#carta" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <a className="ritual-item" href="#carta-dia" style={{ textDecoration: 'none', color: 'inherit' }}>
             <span className={'check' + (hoy.carta ? ' ok' : '')}>{hoy.carta ? '✓' : ''}</span>Descubre tu carta del día
           </a>
           <button className="ritual-item" onClick={() => marcar('consejo')}>
@@ -47,7 +54,7 @@ export default function Hoy() {
         {hechos === 3 && <p className="mt16 center" style={{ fontWeight: 800, color: 'var(--green)' }}>¡Hecho! Hoy te has regalado un momento para ti 💜</p>}
       </section>
 
-      <section id="carta" className="card" style={{ background: 'var(--lilac)', border: 'none' }} aria-labelledby="cdd">
+      <section id="carta-dia" className="card" style={{ background: 'var(--lilac)', border: 'none' }} aria-labelledby="cdd">
         <p className="label">Carta del día · {new Date().toLocaleDateString('es', { day: 'numeric', month: 'long' })}</p>
         <div className="row mt8" style={{ alignItems: 'flex-start', gap: 16 }}>
           <div style={{ width: 130, flex: 'none' }}>
@@ -77,7 +84,7 @@ export default function Hoy() {
         </div>
       </section>
 
-      <section className="card" style={{ background: 'var(--mint)', border: 'none' }}>
+      <section id="consejo" className="card" style={{ background: 'var(--mint)', border: 'none' }}>
         <p className="label">Consejo de Taroti</p>
         <div className="row mt8" style={{ alignItems: 'flex-start' }}>
           <img className="avatar" src="/taroti.png" alt="" width={44} height={44} />
@@ -89,7 +96,7 @@ export default function Hoy() {
         </div>
       </section>
 
-      <section className="card" style={{ background: 'var(--butter)', border: 'none' }}>
+      <section id="carta-semana" className="card" style={{ background: 'var(--butter)', border: 'none' }}>
         <p className="label">Carta de la semana</p>
         <div className="row mt8" style={{ alignItems: 'flex-start', gap: 16 }}>
           <div style={{ width: 96, flex: 'none' }}>
@@ -120,10 +127,10 @@ export default function Hoy() {
           <span className="emoji" aria-hidden="true">🎁</span>
           <span>Tu regalo: descubre tu Arcano Personal</span>
         </Link>
-        <EnlaceExterno href={ENLACES.directo.url} className="tile" style={{ background: 'var(--sky)' }}>
+        <Link to="/familia" className="tile" style={{ background: 'var(--sky)' }}>
           <span className="emoji" aria-hidden="true">🎥</span>
           <span>{ENLACES.directo.titulo}<br /><span className="small muted">{ENLACES.directo.cuando}</span></span>
-        </EnlaceExterno>
+        </Link>
       </section>
 
       {puede && (
