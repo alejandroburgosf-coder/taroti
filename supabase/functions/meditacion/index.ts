@@ -148,7 +148,32 @@ function trozos(guion: string): Pieza[] {
   return salida
 }
 const textoDe = (p?: Pieza) => (p && 'texto' in p ? p.texto : '')
-const SILENCIO = Uint8Array.from(atob(SILENCIO_1S_B64), (c) => c.charCodeAt(0))
+
+// Deja solo tramas MP3 completas (quita etiquetas ID3 y trozos cortados), para que al unir no haya clics
+const KBPS = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]
+const HZ = [44100, 48000, 32000]
+function tramasLimpias(b: Uint8Array): Uint8Array {
+  let i = 0
+  if (b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) i = 10 + ((b[6] << 21) | (b[7] << 14) | (b[8] << 7) | b[9])
+  const salida: Uint8Array[] = []
+  while (i + 4 <= b.length) {
+    if (b[i] !== 0xff || (b[i + 1] & 0xe0) !== 0xe0) { i++; continue }
+    const mpeg1 = (b[i + 1] & 0x18) === 0x18
+    const capa3 = (b[i + 1] & 0x06) === 0x02
+    const kbps = KBPS[b[i + 2] >> 4]
+    const hz = HZ[(b[i + 2] >> 2) & 3]
+    if (!mpeg1 || !capa3 || !kbps || !hz) { i++; continue }
+    const largo = Math.floor((144000 * kbps) / hz) + ((b[i + 2] >> 1) & 1)
+    if (i + largo > b.length) break
+    salida.push(b.subarray(i, i + largo))
+    i += largo
+  }
+  const total = new Uint8Array(salida.reduce((s, x) => s + x.length, 0))
+  let pos = 0
+  for (const x of salida) { total.set(x, pos); pos += x.length }
+  return total
+}
+const SILENCIO = tramasLimpias(Uint8Array.from(atob(SILENCIO_1S_B64), (c) => c.charCodeAt(0)))
 
 async function grabar(texto: string, antes: string, despues: string): Promise<Uint8Array> {
   const voz = Deno.env.get('ELEVENLABS_VOICE_ID')
@@ -221,7 +246,7 @@ async function paso(id: string) {
       }
       const { data, error } = await sb.storage.from('meditaciones').download(nombreParte(k))
       if (error || !data) throw error ?? new Error('falta un trozo')
-      piezas.push(new Uint8Array(await data.arrayBuffer()))
+      piezas.push(tramasLimpias(new Uint8Array(await data.arrayBuffer())))
     }
     const total = new Uint8Array(piezas.reduce((s, p) => s + p.length, 0))
     let pos = 0
