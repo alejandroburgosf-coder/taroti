@@ -53,6 +53,9 @@ function Rutas() {
   )
 }
 
+// Borra la caché vieja de cartas (antes eran escaneos censurados)
+if ('caches' in window) caches.delete('cartas').catch(() => {})
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>

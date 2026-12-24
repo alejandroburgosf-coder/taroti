@@ -24,10 +24,10 @@ const FOTOS_RANGOS = ['as', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', '
 const PALOS = ['copas', 'oros', 'espadas', 'bastos'] as const
 
 export const CARTAS: Carta[] = (BIBLIOTECA as Omit<Carta, 'palo' | 'img'>[]).map((c) => {
-  if (c.id < 22) return { ...c, palo: 'mayor' as const, img: `/cartas/${FOTOS_MAYORES[c.id]}.webp` }
+  if (c.id < 22) return { ...c, palo: 'mayor' as const, img: `/cartas/${FOTOS_MAYORES[c.id]}.webp?v=1909` }
   const p = PALOS[Math.floor((c.id - 22) / 14)]
   const r = (c.id - 22) % 14
-  return { ...c, palo: p, img: `/cartas/${FOTOS_RANGOS[r]}-${p}.webp` }
+  return { ...c, palo: p, img: `/cartas/${FOTOS_RANGOS[r]}-${p}.webp?v=1909` }
 })
 
 export const CONSEJOS: string[] = [

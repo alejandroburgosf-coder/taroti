@@ -32,7 +32,7 @@ export default defineConfig({
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/cartas/'),
             handler: 'CacheFirst',
-            options: { cacheName: 'cartas', expiration: { maxEntries: 90, maxAgeSeconds: 60 * 60 * 24 * 365 } },
+            options: { cacheName: 'cartas-1909', expiration: { maxEntries: 90, maxAgeSeconds: 60 * 60 * 24 * 365 } },
           },
           {
             urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com',
