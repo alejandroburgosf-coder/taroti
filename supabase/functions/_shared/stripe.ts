@@ -25,7 +25,7 @@ export const PRECIOS: Record<PlanPago, Partial<Record<Periodo, Precio>>> = {
     mensual: { clave: 'taroti_familia_mensual_usd', nombre: 'Taroti · Familia Consciente', centavos: 9700, meses: 1 },
   },
   // Esencial: las lecciones de la Formación Esencial (y el Círculo).
-  // Trimestral: además, 1 meditación personalizada por trimestre y los 4 directos de preguntas y respuestas.
+  // Trimestral: además, 1 meditación personalizada por trimestre y un directo de preguntas y respuestas cada lunes.
   esencial: {
     mensual: { clave: 'taroti_esencial_mensual_usd', nombre: 'Taroti · Plan Esencial', centavos: 9700, meses: 1 },
     trimestral: { clave: 'taroti_esencial_trimestral_usd', nombre: 'Taroti · Plan Esencial', centavos: 19700, meses: 3 },

@@ -86,7 +86,7 @@ export default function Esencial() {
         <section className="card stack center" style={{ alignItems: 'center' }}>
           <p style={{ fontSize: 40, margin: 0 }}>📚</p>
           <h2>Aprende a leerte el Tarot</h2>
-          <p className="muted">21 lecciones que se abren solas, a tu ritmo. Con el trimestral, además, tu meditación personalizada y 4 directos con Alejandro.</p>
+          <p className="muted">21 lecciones que se abren solas, a tu ritmo. Con el trimestral, además, tu meditación personalizada y un directo cada lunes con Alejandro.</p>
           <button className="btn block" onClick={() => nav('/planes')}>Ver el Plan Esencial</button>
         </section>
       ) : !estado ? (
@@ -128,7 +128,7 @@ export default function Esencial() {
           ) : (
             <section className="card stack" style={{ background: 'var(--butter)', border: 'none' }}>
               <strong>✨ Con el trimestral sumas</strong>
-              <p className="small" style={{ margin: 0 }}>Una meditación personalizada cada trimestre, con tu nombre y la voz de Alejandro, y 4 directos de preguntas y respuestas con él.</p>
+              <p className="small" style={{ margin: 0 }}>Una meditación personalizada cada trimestre, con tu nombre y la voz de Alejandro, y un directo cada lunes de preguntas y respuestas con él.</p>
               <button className="btn white block" onClick={() => nav('/planes')}>Ver el trimestral</button>
             </section>
           )}

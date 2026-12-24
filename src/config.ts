@@ -99,7 +99,7 @@ export const PLANES: {
       { id: 'trimestral', nombre: 'Trimestral', total: 197, meses: 3, destacado: true, antes: 297 },
     ],
     incluye: ['La Formación Esencial: 21 lecciones que se abren solas, a tu ritmo', 'Aprende a leerte el Tarot desde cero', 'Todo el Círculo Consciente incluido'],
-    extraTrimestral: ['🎙️ Una meditación personalizada cada trimestre, hecha para ti, con tu nombre y la voz de Alejandro', '🎥 4 directos de preguntas y respuestas con Alejandro (lunes 20:00, hora de España)'],
+    extraTrimestral: ['🎙️ Una meditación personalizada cada trimestre, hecha para ti, con tu nombre y la voz de Alejandro', '🎥 Un directo cada lunes con Alejandro, de preguntas y respuestas (20:00, hora de España)'],
   },
   {
     id: 'aquelarre',

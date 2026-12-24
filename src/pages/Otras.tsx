@@ -152,10 +152,10 @@ const VISTA: Record<'circulo' | 'esencial', { periodos: ('mensual' | 'trimestral
       { t: 'A tu ritmo, cuando quieras' },
       { t: 'Todo el Círculo incluido' },
       { t: 'Tu meditación personalizada cada trimestre, con tu nombre', soloTrimestral: true },
-      { t: '4 directos de preguntas y respuestas con Alejandro', soloTrimestral: true },
+      { t: 'Un directo cada lunes con Alejandro', soloTrimestral: true },
     ],
     boton: 'Empezar mi Formación',
-    extra: { trimestral: 'Con tu meditación personalizada y 4 directos', mensual: 'Solo las lecciones' },
+    extra: { trimestral: 'Con tu meditación personalizada y un directo cada lunes', mensual: 'Solo las lecciones' },
   },
 }
 
@@ -336,7 +336,7 @@ export function Planes() {
         <summary><strong>Condiciones y preguntas</strong></summary>
         <p>• Precios en dólares (USD). Tu banco puede cobrar en tu moneda con su cambio. Verás el total antes de pagar.</p>
         <p>• Círculo: los 3 días por 1 USD son solo la primera vez. Después se renueva solo según lo que elegiste. Oferta de Reyes: 99 USD cada 6 meses (o 59 USD cada 3 meses) para quien entre hasta el 6 de enero de 2027 a las 23:59 (hora de España); mantienes ese precio mientras sigas.</p>
-        <p>• Esencial: las lecciones se abren día a día desde la compra. El trimestral suma una meditación personalizada por trimestre (lista en 24 a 48 horas) y 4 directos de preguntas y respuestas con Alejandro, los lunes a las 20:00 (hora de España).</p>
+        <p>• Esencial: las lecciones se abren día a día desde la compra. El trimestral suma una meditación personalizada por trimestre (lista en 24 a 48 horas) y un directo de preguntas y respuestas con Alejandro cada lunes a las 20:00 (hora de España).</p>
         <p>• Regalo de Navidad: una tarjeta regalo por correo, de 10 a 25 USD. Se descuenta sola del primer cobro de cualquier plan y vale 48 horas desde que la abres.</p>
         <p>• Sin permanencia: cancelas cuando quieras desde la app. Garantía de 7 días: si no te convence, te devolvemos el dinero.</p>
         <p>• Paga con tarjeta, Apple Pay o Google Pay. Al pagar aceptas los <Link to="/terminos">términos</Link> y la <Link to="/devoluciones">política de devoluciones</Link>.</p>
