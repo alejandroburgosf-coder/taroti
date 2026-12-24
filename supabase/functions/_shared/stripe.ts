@@ -26,6 +26,18 @@ export const PRECIOS: Record<PlanPago, Partial<Record<Periodo, Precio>>> = {
   },
 }
 
+// Oferta de Reyes: precio rebajado para quien entre antes del fin. Lo mantiene mientras siga suscrita.
+export const OFERTA = {
+  hasta: Date.parse('2027-01-06T23:59:59+01:00'),
+  precios: {
+    circulo: {
+      trimestral: { clave: 'taroti_circulo_trimestral_reyes27_usd', nombre: 'Taroti · Círculo Consciente', centavos: 5900, meses: 3 },
+      semestral: { clave: 'taroti_circulo_semestral_reyes27_usd', nombre: 'Taroti · Círculo Consciente', centavos: 9900, meses: 6 },
+    },
+  } as Partial<Record<PlanPago, Partial<Record<Periodo, Precio>>>>,
+}
+export const hayOferta = () => Date.now() <= OFERTA.hasta
+
 // Primeros 3 días por 1 USD (solo la primera vez que alguien se suscribe)
 export const PRUEBA = { clave: 'taroti_prueba_3dias_usd', nombre: 'Taroti · Primeros 3 días', centavos: 100, dias: 3 }
 
@@ -42,7 +54,7 @@ async function productoDe(nombre: string, plan: string) {
 }
 
 export async function precioDe(plan: PlanPago, periodo: Periodo): Promise<string | null> {
-  const p = PRECIOS[plan][periodo]
+  const p = (hayOferta() && OFERTA.precios[plan]?.[periodo]) || PRECIOS[plan][periodo]
   if (!p) return null
   const lista = await stripe.prices.list({ lookup_keys: [p.clave], active: true, limit: 1 })
   if (lista.data[0]) return lista.data[0].id

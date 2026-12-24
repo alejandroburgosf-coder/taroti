@@ -110,6 +110,7 @@ export function Terminos() {
       <p>La app es gratis. Hay planes de pago con más contenido:</p>
       <ul>
         <li><strong>Círculo Consciente:</strong> 33 USD al mes, 79 USD cada 3 meses o 139 USD cada 6 meses. La primera vez, los primeros 3 días cuestan 1 USD; desde el día 4 se cobra la forma de pago elegida.</li>
+        <li><strong>Oferta de Reyes:</strong> quien se suscribe hasta el 6 de enero de 2027 a las 23:59 (hora de España) paga 59 USD cada 3 meses o 99 USD cada 6 meses, y mantiene ese precio mientras siga en el Círculo sin cancelar.</li>
         <li><strong>Familia Consciente:</strong> 97 USD al mes.</li>
         <li><strong>Aquelarre Consciente:</strong> 997 USD por 6 meses de acompañamiento.</li>
       </ul>

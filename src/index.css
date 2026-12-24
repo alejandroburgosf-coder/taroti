@@ -243,3 +243,27 @@ p { margin: 0; }
 .periodo.activo { border-color: var(--ink, #2d2a4a); background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
 .periodo-semana { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
 .periodo-etiqueta { margin-left: 8px; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--butter, #ffe9a8); vertical-align: middle; }
+
+/* Planes: oferta y precios con más vida */
+.cuenta-atras { background: linear-gradient(135deg, #ffd36e, #ffb38a); border-radius: 18px; padding: 12px 14px; text-align: center; box-shadow: 0 6px 18px rgba(217,165,32,.25); }
+.cuenta-titulo { margin: 0 0 8px; font-weight: 900; font-size: 15px; }
+.cuenta-cajas { display: flex; justify-content: center; gap: 8px; }
+.cuenta-cajas span { background: #fff; border-radius: 12px; min-width: 56px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; }
+.cuenta-cajas strong { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.cuenta-cajas small { font-size: 11px; color: var(--muted, #6b6880); }
+.regalo-prueba { margin: 0; align-self: center; background: var(--gold); padding: 6px 14px; border-radius: 999px; font-size: 15px; animation: brillo 2.4s ease-in-out infinite; }
+.periodo { position: relative; }
+.periodo-punto { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(0,0,0,.25); flex: none; }
+.periodo.activo .periodo-punto { border: 6px solid var(--primary); }
+.periodo.estrella { border-color: var(--gold); }
+.periodo.estrella.activo { border-color: var(--primary); box-shadow: 0 6px 20px rgba(91,76,214,.22); }
+.periodo-cinta { position: absolute; top: -11px; left: 14px; background: var(--primary); color: #fff; font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 999px; }
+.periodo.estrella { margin-top: 6px; }
+.periodo-ahorro { margin-left: 8px; font-size: 12px; font-weight: 900; padding: 2px 8px; border-radius: 999px; background: #ffe1d2; color: #b8471b; vertical-align: middle; }
+.periodo .rebajado { color: var(--primary); }
+.periodo-semana strong { font-size: 18px; }
+.btn-latido { animation: latido 1.8s ease-in-out infinite; box-shadow: 0 8px 22px rgba(91,76,214,.35); }
+.confianza { text-align: center; margin: 10px 0 0; color: var(--muted, #6b6880); }
+@keyframes latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+@keyframes brillo { 0%, 100% { box-shadow: 0 0 0 0 rgba(217,165,32,.0); } 50% { box-shadow: 0 0 0 6px rgba(217,165,32,.25); } }
+@media (prefers-reduced-motion: reduce) { .btn-latido, .regalo-prueba { animation: none; } }

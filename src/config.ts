@@ -42,6 +42,13 @@ export const STRIPE = {
 // Zona de compras de Hotmart (para quien ya pagó por Hotmart): ahí cada persona cancela su suscripción o pide el reembolso
 export const HOTMART_COMPRAS = 'https://consumer.hotmart.com'
 
+// Oferta de Reyes (la misma fecha y precios que en supabase/functions/_shared/stripe.ts)
+export const OFERTA = {
+  nombre: 'Oferta de Reyes',
+  hasta: Date.parse('2027-01-06T23:59:59+01:00'),
+  precios: { trimestral: 59, semestral: 99 } as Partial<Record<'mensual' | 'trimestral' | 'semestral', number>>,
+}
+
 export type Plan = 'gratis' | 'circulo' | 'familia' | 'aquelarre'
 
 export const PLANES: {
@@ -69,8 +76,8 @@ export const PLANES: {
     prueba: true,
     periodos: [
       { id: 'mensual', nombre: 'Mensual', total: 33, meses: 1 },
-      { id: 'trimestral', nombre: 'Trimestral', total: 79, meses: 3, destacado: true },
-      { id: 'semestral', nombre: 'Semestral', total: 139, meses: 6 },
+      { id: 'trimestral', nombre: 'Trimestral', total: 79, meses: 3 },
+      { id: 'semestral', nombre: 'Semestral', total: 139, meses: 6, destacado: true },
     ],
     incluye: ['Lectura de la semana: 3 cartas cada lunes', 'Ritual de luna nueva y luna llena con el Tarot', 'Todas las meditaciones guiadas por Alejandro', 'La lectura completa de tu Arcano del Alma y su ritual'],
   },

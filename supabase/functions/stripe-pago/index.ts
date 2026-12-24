@@ -54,7 +54,6 @@ Deno.serve(async (req) => {
         mode: 'subscription',
         line_items: [{ price: precio, quantity: 1 }, ...(conPrueba ? [{ price: await precioPrueba(), quantity: 1 }] : [])],
         ...(cliente ? { customer: cliente } : { customer_email: email }),
-        // Sin Link (pide códigos por SMS) ni métodos que tardan días en confirmarse
         // Solo tarjeta (incluye Apple Pay y Google Pay). Sin Link, sin débitos bancarios.
         payment_method_types: ['card'],
         redirect_on_completion: 'if_required',
