@@ -19,6 +19,8 @@ export const ENLACES = {
   },
   // Mientras el Aquelarre no tenga enlace de pago, su botón abre una conversación con Alejandro
   aquelarreContacto: 'https://ig.me/m/tarotconsciente.oficial',
+  // WhatsApp de la escuela, solo números con prefijo (p. ej. 56912345678). Vacío = Instagram.
+  whatsappEscuela: '',
 }
 
 // Datos legales de la empresa (se muestran en Privacidad y Términos). Si un dato está vacío, no se muestra.

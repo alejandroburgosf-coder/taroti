@@ -9,7 +9,7 @@ import { useAcceso } from '../lib/acceso'
 import { YaTengoElPlan } from '../components/Acceso'
 import { Portada } from '../components/Portada'
 import { MiPlan, PagoStripe, esperarPlan } from '../components/Pago'
-import { RegaloNavidad, hayNavidad, regaloVigente, useRegalo } from '../components/Regalo'
+import { RegaloNavidad, TarjetaRegalo, hayNavidad, regaloVigente, useRegalo } from '../components/Regalo'
 
 
 export function Familia() {
@@ -134,23 +134,35 @@ export function Meditaciones() {
   )
 }
 
-// Planes: pocas decisiones. Arriba la oferta y el regalo en una sola franja; después 2 caminos
-// (Círculo para conectar, Esencial para aprender) con 2 formas de pago cada uno; el Aquelarre, discreto al final.
-const VISTA: Record<'circulo' | 'esencial', { periodos: ('mensual' | 'trimestral' | 'semestral')[]; promesa: string; puntos: string[]; boton: string; extra?: Record<string, string> }> = {
+// Planes: pocas decisiones. Arriba la oferta; la tarjeta regalo se ve como tarjeta y se descuenta en el recibo.
+// Dos niveles: Círculo (nivel 1, conectar) y Esencial (nivel 2, aprender, incluye el Círculo). El Aquelarre, al final.
+type Rasgo = { t: string; soloTrimestral?: boolean }
+const VISTA: Record<'circulo' | 'esencial', { periodos: ('mensual' | 'trimestral' | 'semestral')[]; promesa: string; rasgos: Rasgo[]; boton: string; extra?: Record<string, string> }> = {
   circulo: {
     periodos: ['semestral', 'mensual'],
     promesa: 'Tu Tarot cada semana, para conectar contigo.',
-    puntos: ['🔮 Lectura de 3 cartas cada lunes', '🌙 Rituales de luna nueva y llena', '🎧 Todas las meditaciones de Alejandro'],
-    boton: '🎁 Empezar por 1 USD',
+    rasgos: [{ t: 'Lectura de 3 cartas cada lunes' }, { t: 'Rituales de luna nueva y llena' }, { t: 'Todas las meditaciones de Alejandro' }],
+    boton: 'Empezar por 1 USD',
   },
   esencial: {
     periodos: ['trimestral', 'mensual'],
     promesa: 'Aprende a leerte el Tarot desde cero.',
-    puntos: ['📚 21 lecciones que se abren solas', '🌙 Todo el Círculo incluido', '✨ A tu ritmo, cuando quieras'],
-    boton: '📚 Empezar mi Formación',
-    extra: { trimestral: '+ Tu meditación personalizada y 4 directos con Alejandro', mensual: 'Solo las lecciones' },
+    rasgos: [
+      { t: 'La Formación Esencial: 21 lecciones que se abren solas' },
+      { t: 'A tu ritmo, cuando quieras' },
+      { t: 'Todo el Círculo incluido' },
+      { t: 'Tu meditación personalizada cada trimestre, con tu nombre', soloTrimestral: true },
+      { t: '4 directos de preguntas y respuestas con Alejandro', soloTrimestral: true },
+    ],
+    boton: 'Empezar mi Formación',
+    extra: { trimestral: 'Con tu meditación personalizada y 4 directos', mensual: 'Solo las lecciones' },
   },
 }
+
+const NIVEL = {
+  circulo: { nivel: 1, nombre: 'Círculo', para: 'Para conectar' },
+  esencial: { nivel: 2, nombre: 'Esencial', para: 'Para aprender' },
+} as const
 
 export function Planes() {
   const { perfil } = useEstado()
@@ -161,7 +173,8 @@ export function Planes() {
   const [periodos, setPeriodos] = useState<Record<string, string>>({ circulo: 'semestral', esencial: 'trimestral' })
   const regalo = useRegalo()
   const [verRegalo, setVerRegalo] = useState(false)
-  const descuento = regaloVigente(regalo) ? regalo.importe / 100 : 0
+  const vigente = regaloVigente(regalo)
+  const descuento = vigente ? regalo.importe / 100 : 0
   const nav = useNavigate()
   // Vuelta del pago: Stripe regresa a /planes?pago=cs_… y abrimos el plan aquí
   useEffect(() => {
@@ -178,7 +191,6 @@ export function Planes() {
 
   const plan = PLANES.find((p) => p.id === camino)!
   const vista = VISTA[camino]
-  const aquelarre = PLANES.find((p) => p.id === 'aquelarre')!
   const oferta = Date.now() <= OFERTA.hasta
   const precioDe = (x: { id: string; total: number }) => (camino === 'circulo' && oferta && OFERTA.precios[x.id as 'trimestral']) || x.total
   const opciones = vista.periodos.map((id) => plan.periodos!.find((x) => x.id === id)!).filter(Boolean)
@@ -189,6 +201,10 @@ export function Planes() {
   const cada = (m: number) => (m === 1 ? 'al mes' : `cada ${m} meses`)
   const total = precioDe(elegido)
   const primero = Math.max(0, total - descuento)
+  const trimestral = elegido.id === 'trimestral'
+  const whatsapp = ENLACES.whatsappEscuela
+    ? `https://wa.me/${ENLACES.whatsappEscuela}?text=${encodeURIComponent('Hola, quiero información para formarme como Tarotista Consciente profesional.')}`
+    : ENLACES.aquelarreContacto
 
   return (
     <main className="app stack">
@@ -197,30 +213,37 @@ export function Planes() {
       <Cabecera titulo="Elige tu camino" sub="Planes" />
       <p className="muted" style={{ marginTop: -6 }}>La app es gratis para siempre. Si quieres ir más hondo:</p>
 
-      {/* Oferta + regalo en una sola franja */}
-      {(oferta || regaloVigente(regalo) || (hayNavidad() && regalo === null)) && (
+      {oferta && (
         <section className="franja-oferta">
-          {oferta && <p className="fo-linea">👑 <strong>Oferta de Reyes</strong> · termina en <Falta hasta={OFERTA.hasta} /></p>}
-          {regaloVigente(regalo) ? (
-            <p className="fo-linea fo-regalo">🎁 Tu tarjeta regalo: <strong>−{regalo.importe / 100} USD</strong> en cualquier plan · vence en <Falta hasta={Date.parse(regalo.caduca)} reloj /></p>
-          ) : hayNavidad() && regalo === null ? (
-            <button className="fo-linea fo-regalo fo-boton" onClick={() => setVerRegalo(true)}>🎁 Tienes un regalo de Navidad sin abrir · <u>Ábrelo</u></button>
-          ) : null}
+          <p className="fo-linea">👑 <strong>Oferta de Reyes</strong> · termina en <Falta hasta={OFERTA.hasta} /></p>
         </section>
       )}
 
-      {/* Dos caminos */}
+      {/* La tarjeta regalo, como tarjeta: se ve que la tienes y que se aplica sola */}
+      {vigente ? (
+        <div className="regalo-en-planes">
+          <TarjetaRegalo regalo={regalo} pequena />
+          <p className="regalo-aplicada">✓ Se descuenta sola en el plan que elijas. Mira el recibo abajo.</p>
+        </div>
+      ) : hayNavidad() && regalo === null ? (
+        <button className="franja-oferta fo-boton" onClick={() => setVerRegalo(true)}>🎁 Tienes un regalo de Navidad sin abrir · <u>Ábrelo</u></button>
+      ) : null}
+
+      {/* Dos niveles */}
       <div className="caminos" role="tablist" aria-label="Elige tu camino">
         {(['circulo', 'esencial'] as const).map((c) => (
-          <button key={c} role="tab" aria-selected={camino === c} className={'camino' + (camino === c ? ' activo' : '')} onClick={() => setCamino(c)}>
-            <span className="camino-emoji" aria-hidden="true">{c === 'circulo' ? '🌙' : '📚'}</span>
-            <strong>{c === 'circulo' ? 'Círculo' : 'Esencial'}</strong>
-            <span className="small">{c === 'circulo' ? 'Para conectar' : 'Para aprender'}</span>
+          <button key={c} role="tab" aria-selected={camino === c} className={'camino nivel-' + NIVEL[c].nivel + (camino === c ? ' activo' : '')} onClick={() => setCamino(c)}>
+            {c === 'esencial' && <span className="camino-cinta">Más completo</span>}
+            <span className="nivel-barras" aria-hidden="true"><i className="lleno" /><i className={NIVEL[c].nivel === 2 ? 'lleno' : ''} /></span>
+            <span className="camino-nivel">Nivel {NIVEL[c].nivel}</span>
+            <strong>{NIVEL[c].nombre}</strong>
+            <span className="small">{NIVEL[c].para}</span>
+            {c === 'esencial' && <span className="camino-incluye">+ Incluye el Círculo</span>}
           </button>
         ))}
       </div>
 
-      <section className="plan" style={{ background: plan.color }}>
+      <section className={'plan plan-' + camino} style={{ background: plan.color }}>
         <h2 style={{ margin: 0 }}>{plan.nombre}</h2>
         <p style={{ margin: '4px 0 14px' }}>{vista.promesa}</p>
 
@@ -253,25 +276,49 @@ export function Planes() {
           })}
         </div>
 
-        <ul className="puntos">{vista.puntos.map((x) => <li key={x}>{x}</li>)}</ul>
+        <p className="label" style={{ margin: '16px 0 6px' }}>Qué incluye</p>
+        <ul className="rasgos">
+          {vista.rasgos.map((r) => {
+            const fuera = r.soloTrimestral && !trimestral
+            return (
+              <li key={r.t} className={fuera ? 'fuera' : r.soloTrimestral ? 'extra' : ''}>
+                <span className="rasgo-marca" aria-hidden="true">{fuera ? '✕' : '✓'}</span>
+                <span>{fuera ? <s>{r.t}</s> : r.t}{fuera && <span className="solo-trimestral">Solo en el trimestral</span>}</span>
+              </li>
+            )
+          })}
+        </ul>
+
+        {/* Recibo: aquí se ve el descuento de la tarjeta */}
+        <div className="recibo">
+          {plan.prueba ? (
+            <>
+              <p className="recibo-fila"><span>Hoy, 3 días de prueba</span><strong>1 USD</strong></p>
+              <p className="recibo-fila"><span>Desde el día 4 · {elegido.nombre.toLowerCase()}</span><span>{total} USD</span></p>
+              {descuento > 0 && <p className="recibo-fila recibo-regalo"><span>🎁 Tu tarjeta regalo</span><strong>−{descuento} USD</strong></p>}
+              {descuento > 0 && <p className="recibo-fila recibo-total"><span>Tu primer cobro</span><strong>{primero} USD</strong></p>}
+            </>
+          ) : (
+            <>
+              <p className="recibo-fila"><span>{plan.nombre} · {elegido.nombre.toLowerCase()}</span><span>{total} USD</span></p>
+              {descuento > 0 && <p className="recibo-fila recibo-regalo"><span>🎁 Tu tarjeta regalo</span><strong>−{descuento} USD</strong></p>}
+              <p className="recibo-fila recibo-total"><span>Hoy pagas</span><strong>{primero} USD</strong></p>
+            </>
+          )}
+          <p className="small muted" style={{ margin: '6px 0 0' }}>Se renueva {cada(elegido.meses)} por {total} USD. Cancelas cuando quieras.</p>
+        </div>
 
         <button className="btn block btn-latido" onClick={() => setConStripe({ plan: camino, periodo: elegido.id, titulo: plan.nombre })}>{vista.boton}</button>
-        <p className="small center" style={{ margin: '10px 0 0' }}>
-          {plan.prueba
-            ? <>Hoy 1 USD por 3 días. Desde el día 4, {total} USD {cada(elegido.meses)}{descuento > 0 && <> (el primero, <strong>{primero} USD</strong> con tu regalo)</>}.</>
-            : <>Hoy {descuento > 0 ? <><s>{total}</s> <strong>{primero} USD</strong> con tu regalo</> : <strong>{total} USD</strong>}. Se renueva {cada(elegido.meses)}.</>}
-        </p>
         <p className="confianza small">🔒 Pago seguro · ✋ Cancelas en 2 toques · 💌 Aviso antes del cobro</p>
       </section>
 
-      {/* Aquelarre, discreto */}
+      {/* Formación profesional: directo a WhatsApp */}
       <section className="card row" style={{ gap: 12 }}>
-        <span style={{ fontSize: 28 }} aria-hidden="true">👑</span>
         <span style={{ flex: 1 }}>
-          <strong>¿Quieres que Alejandro te acompañe?</strong><br />
-          <span className="small muted">{aquelarre.nombre} · {aquelarre.precio} · {aquelarre.periodo}</span>
+          <strong>¿Quieres formarte como Tarotista Consciente profesional?</strong><br />
+          <span className="small muted">Formación completa con Alejandro. Escríbenos y te contamos.</span>
         </span>
-        <EnlaceExterno href={ENLACES.aquelarreContacto} className="btn small white">Hablar</EnlaceExterno>
+        <EnlaceExterno href={whatsapp} className="btn small white">Escríbenos</EnlaceExterno>
       </section>
 
       <details className="card small condiciones">

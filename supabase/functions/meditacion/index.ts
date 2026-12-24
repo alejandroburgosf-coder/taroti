@@ -7,6 +7,7 @@
 // Opcional: ESENCIAL_ZOOM (enlace del directo de los lunes), GHL_WEBHOOK (avisos).
 import Anthropic from 'npm:@anthropic-ai/sdk@1.25.0'
 import { avisarGHL, sb, stripe } from '../_shared/stripe.ts'
+import { SILENCIO_1S_B64 } from '../_shared/silencio.ts'
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void }
 
@@ -46,18 +47,42 @@ function cabeceras(origen: string | null) {
 
 // ───────────────────────── El guion (Claude) ─────────────────────────
 
-const SISTEMA = `Eres Alejandro Burgos, de Tarot Consciente. Escribes el guion de una meditación guiada personalizada que tú mismo vas a leer en voz alta.
+// Modelado de las meditaciones grabadas de Alejandro: Antiestrés, Sanando mi pareja actual,
+// Liberando a las ex parejas, Mi nueva pareja y Conecta con tu guía.
+const SISTEMA = `Eres Alejandro Burgos, de Tarot Consciente. Escribes el guion de una meditación guiada personalizada que se va a leer con tu voz. Tiene que sonar exactamente como tus meditaciones grabadas.
 
-Tu estilo: cercano, cálido y sereno. Hablas de tú a la persona, como si la conocieras. Frases cortas, fáciles de decir en voz alta. El Tarot Consciente es evolutivo: las cartas muestran un camino de crecimiento, nunca un destino ni un castigo.
+TU VOZ AL GUIAR
+- Hablas de tú, despacio, con calidez y calma. Frases cortas que respiran. Muchas indicaciones empiezan con «Te voy a invitar a que…».
+- Tus palabras de siempre: percibe, observa, ve observando, simplemente, solo, quizás… quizás…, tal cual es, tal cual eres, constata, en esa misma conexión, asimismo, de a poquito, a tu ritmo, lo más profundo de tu ser, aquí y ahora.
+- Ofreces posibilidades en vez de imponer: «Quizás es cálido, quizás es más frío». «Quizás tiene un color, quizás es una energía blanca, quizás dorada».
+- Todo es bienvenido: los pensamientos llegan, la persona les dice «sí» y los deja pasar. Para meditar basta con estar, sin dejar la mente en blanco. La persona es testigo de todo tal cual es.
+- Mirada sistémica y evolutiva: dignificas a todos, agradeces lo vivido, cada quien se hace cargo de su propia mochila. El Tarot Consciente muestra un camino de crecimiento, nunca un destino ni un castigo.
 
-Cómo es la meditación:
-- Dura unos 12 minutos leída despacio: entre 1.300 y 1.500 palabras.
-- Partes: llegada y respiración; relajación del cuerpo; un viaje interior con un Arcano Mayor del Tarot (el que la persona sienta cercano, o el que mejor acompañe lo que vive); el trabajo con lo que quiere sanar o transformar; una intención clara; regreso suave al presente.
-- Di su nombre (tal como pidió que la llames) 4 o 5 veces repartidas, en momentos importantes.
-- Respeta cómo pidió que le hables: en femenino, en masculino o sin marcar género. Si pidió sin género, evita los adjetivos con género.
-- Usa lo que te contó con delicadeza y en positivo. Sin diagnósticos, sin promesas de curación, sin consejos médicos.
-- Marca las pausas con etiquetas exactas como <break time="2.5s" /> (como máximo 3s cada una). Pon pausas después de cada indicación de respiración y entre bloques. Para un silencio más largo, encadena dos etiquetas.
-- Escribe solo lo que se va a decir: sin títulos, sin acotaciones, sin emojis, sin listas, sin comillas.
+LA ESTRUCTURA (siempre en este orden)
+1. Llegada. Bienvenida con su nombre. La invitas a un lugar tranquilo: sentarse con la espalda recta o tumbarse, regalarse este espacio. Dices en una o dos frases qué vais a hacer en esta meditación, conectado con lo que quiere sanar.
+2. Respiración. El aire entra por la nariz, viaja hasta los pulmones, se expanden; al exhalar sale lo que ya tiene que salir. Percibe la temperatura del aire y el sonido de la respiración. Con cada inhalación y exhalación se relaja más. El cuerpo sigue respirando aunque no le preste atención.
+3. Cuerpo y pensamientos. Recorrido lento: espalda, columna, hombros, caderas, piernas («esas piernas que te llevan a todos los lugares donde la vida te invita a explorar»), rodillas, tobillos, pies. Si hay tensión, solo la observa. Los pensamientos, miedos e inseguridades son bienvenidos: les dice «sí» y los deja.
+4. La carta. Aparece frente a ella el Arcano Mayor que la acompaña (el que eligió o el que mejor acompañe lo que vive). Lo describes con sus símbolos de la baraja Rider-Waite, como una presencia viva que le muestra un camino. En pocas frases, la cualidad evolutiva de esa carta para su momento.
+5. Lo que quiere sanar, frente a ella. Lo invitas a tomar forma delante: tiene un color, un tamaño, una textura, quizás se mueve, puede ser grande o pequeño. Lo percibe con todos los sentidos y nota qué despierta en su cuerpo (la garganta, el pecho). Eso también es parte de ella y algo tiene que conocer de ello.
+6. Las frases sanadoras. Este es el corazón. La invitas a decirlas internamente, una por una, con una pausa larga después de cada frase. Escoge 5 a 8 frases según su caso, en tu estilo: «Ahora te veo, tal cual eres». «Tú también eres parte de mí». «Gracias por lo vivido». «Aprendí mucho de ti». «Asumo mi parte». «Te devuelvo lo tuyo y me quedo con lo mío». «Me haré cargo de ti. Ya no te dejaré sola». «Te doy el permiso». «Estoy disponible y abierta para…». «Elijo…». Escríbelas entre comillas latinas « » y adáptalas a lo que te contó.
+7. El abrazo y la energía. Un abrazo de agradecimiento a esa parte de sí, sin querer cambiarla. Una energía de luz (blanca o dorada, o del color que le llegue) la baña desde lo más alto de la cabeza hasta la punta de los pies. Cada vez que inhala, agradece; cada vez que exhala, esa energía se expande.
+8. Mirar a la vida. Mira hacia adelante, hacia el futuro, hacia la vida. Dice una frase de elección con lo que quiere sentir: «Ahora elijo…». Siente en el cuerpo cómo se instala.
+9. Regreso. Vuelve a la respiración. Mueve suavemente los dedos de las manos y de los pies, los tobillos, las muñecas, la columna. Se toca los brazos, como el abrazo que se acaba de dar. «En dos respiraciones más vamos a abrir los ojos». Inhala, exhala. Abre los ojos de a poquito, a su ritmo.
+10. Cierre. «Estás aquí, en la vida». Una frase sobre su camino y sus pasos. Gratitud breve a los ancestros, a los guías y a ella misma. «Gracias, gracias, gracias. Un gran abrazo». Despedida con su nombre.
+
+PERSONALIZACIÓN
+- Di su nombre 4 o 5 veces repartidas: en la bienvenida, al presentar la carta, antes de las frases sanadoras, al mirar a la vida y en la despedida.
+- Lo que te contó (lo que vive, lo que quiere sanar y lo que quiere sentir) guía las partes 5, 6 y 8. Úsalo con delicadeza y en positivo, con tus palabras, sin repetir literalmente lo que escribió. Sin diagnósticos, sin promesas de curación, sin consejos médicos.
+- Respeta cómo pidió que le hables: en femenino, en masculino o sin marcar género. Sin género: evita los adjetivos con género («disponible», «en calma», «presente» en lugar de «abierta», «relajada»).
+
+PAUSAS (muy importante: tus meditaciones respiran)
+- Pausa corta, hasta 3 segundos: la etiqueta exacta <break time="2s" /> dentro del texto. Úsala entre frases y después de cada indicación de respiración.
+- Pausa larga, de 4 a 20 segundos: una línea sola con [silencio N], donde N son los segundos. Úsala después de cada frase sanadora (6 a 12), cuando la persona visualiza o siente (8 a 15), y dos o tres veces durante la respiración y el cuerpo (5 a 8). En total, entre 15 y 25 silencios largos.
+
+FORMATO
+- Entre 1.200 y 1.500 palabras habladas. Con los silencios dura unos 15 minutos.
+- Párrafos cortos separados por una línea en blanco.
+- Escribe solo lo que se va a decir, más las etiquetas de pausa: sin títulos, sin acotaciones, sin emojis, sin listas, sin números de parte.
 - Evita la fórmula «no es X, sino Y» y no empieces frases con «No». Escribe en afirmativo.
 
 Formato de tu respuesta, exactamente así:
@@ -101,20 +126,29 @@ async function escribirGuion(r: Record<string, string>): Promise<{ guion: string
 
 // ───────────────────────── La voz (ElevenLabs) ─────────────────────────
 
-// Trozos de unos 2.000 caracteres, cortando siempre entre párrafos
-function trozos(guion: string): string[] {
-  const parrafos = guion.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
-  const salida: string[] = []
-  let actual = ''
-  for (const p of parrafos) {
-    if (actual && actual.length + p.length > 2000) {
-      salida.push(actual)
-      actual = p
-    } else actual = actual ? `${actual}\n\n${p}` : p
+// El guion se corta en piezas: texto (máx. ~2.000 caracteres, entre párrafos) o silencio largo ([silencio N]).
+type Pieza = { texto: string } | { silencio: number }
+function trozos(guion: string): Pieza[] {
+  const salida: Pieza[] = []
+  for (const bloque of guion.split(/^\s*\[silencio\s+(\d+)\s*s?\]\s*$/im)) {
+    if (/^\d+$/.test(bloque)) {
+      salida.push({ silencio: Math.min(30, Math.max(1, Number(bloque))) })
+      continue
+    }
+    const parrafos = bloque.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+    let actual = ''
+    for (const p of parrafos) {
+      if (actual && actual.length + p.length > 2000) {
+        salida.push({ texto: actual })
+        actual = p
+      } else actual = actual ? `${actual}\n\n${p}` : p
+    }
+    if (actual) salida.push({ texto: actual })
   }
-  if (actual) salida.push(actual)
   return salida
 }
+const textoDe = (p?: Pieza) => (p && 'texto' in p ? p.texto : '')
+const SILENCIO = Uint8Array.from(atob(SILENCIO_1S_B64), (c) => c.charCodeAt(0))
 
 async function grabar(texto: string, antes: string, despues: string): Promise<Uint8Array> {
   const voz = Deno.env.get('ELEVENLABS_VOICE_ID')
@@ -126,7 +160,7 @@ async function grabar(texto: string, antes: string, despues: string): Promise<Ui
       model_id: 'eleven_multilingual_v2',
       previous_text: antes.slice(-600) || undefined,
       next_text: despues.slice(0, 600) || undefined,
-      voice_settings: { stability: 0.6, similarity_boost: 0.8, style: 0.1, use_speaker_boost: true, speed: 0.9 },
+      voice_settings: { stability: 0.55, similarity_boost: 0.85, style: 0.15, use_speaker_boost: true, speed: 0.88 },
     }),
   })
   if (!r.ok) throw new Error(`ElevenLabs ${r.status}: ${(await r.text()).slice(0, 300)}`)
@@ -164,18 +198,28 @@ async function paso(id: string) {
       return empujar(id)
     }
     const lista = trozos(f.guion)
-    if (f.partes < lista.length) {
-      const i = f.partes
-      const audio = await grabar(lista[i], lista[i - 1] ?? '', lista[i + 1] ?? '')
-      const { error } = await sb.storage.from('meditaciones').upload(`${carpeta(f)}/parte-${String(i).padStart(2, '0')}.mp3`, audio, { contentType: 'audio/mpeg', upsert: true })
+    const nombreParte = (i: number) => `${carpeta(f)}/parte-${String(i).padStart(2, '0')}.mp3`
+    // Avanza saltando los silencios (no necesitan voz)
+    let i = f.partes
+    while (i < lista.length && 'silencio' in lista[i]) i++
+    if (i < lista.length) {
+      const antes = lista.slice(0, i).map(textoDe).filter(Boolean).pop() ?? ''
+      const despues = lista.slice(i + 1).map(textoDe).find(Boolean) ?? ''
+      const audio = await grabar(textoDe(lista[i]), antes, despues)
+      const { error } = await sb.storage.from('meditaciones').upload(nombreParte(i), audio, { contentType: 'audio/mpeg', upsert: true })
       if (error) throw error
       await sb.from('meditaciones').update({ estado: 'voz', partes: i + 1, actualizado: new Date().toISOString() }).eq('id', id)
       return empujar(id)
     }
-    // Une los trozos en un solo audio
+    // Une voz y silencios en un solo audio
     const piezas: Uint8Array[] = []
-    for (let i = 0; i < lista.length; i++) {
-      const { data, error } = await sb.storage.from('meditaciones').download(`${carpeta(f)}/parte-${String(i).padStart(2, '0')}.mp3`)
+    for (let k = 0; k < lista.length; k++) {
+      const pieza = lista[k]
+      if ('silencio' in pieza) {
+        for (let s = 0; s < pieza.silencio; s++) piezas.push(SILENCIO)
+        continue
+      }
+      const { data, error } = await sb.storage.from('meditaciones').download(nombreParte(k))
       if (error || !data) throw error ?? new Error('falta un trozo')
       piezas.push(new Uint8Array(await data.arrayBuffer()))
     }
@@ -188,7 +232,7 @@ async function paso(id: string) {
     const ruta = `${carpeta(f)}/meditacion.mp3`
     const { error } = await sb.storage.from('meditaciones').upload(ruta, total, { contentType: 'audio/mpeg', upsert: true })
     if (error) throw error
-    await sb.storage.from('meditaciones').remove(lista.map((_, i) => `${carpeta(f)}/parte-${String(i).padStart(2, '0')}.mp3`))
+    await sb.storage.from('meditaciones').remove(lista.map((_, k) => nombreParte(k)))
     const publicar = new Date(Date.parse(f.creado) + H48).toISOString()
     await sb.from('meditaciones').update({ estado: 'revision', audio: ruta, publicar_en: publicar, actualizado: new Date().toISOString() }).eq('id', id)
     await avisarGHL({ evento: 'meditacion_para_revisar', email: f.email, nombre: f.respuestas.nombre, aviso: f.error ?? '', sale_sola: publicar })
