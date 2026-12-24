@@ -103,6 +103,12 @@ export default function Hoy() {
         </div>
       </section>
 
+      <Link to="/circulo" className="card row" style={{ textDecoration: 'none', color: 'inherit', background: 'var(--lilac)', border: 'none' }}>
+        <span style={{ fontSize: 30 }} aria-hidden="true">🔮</span>
+        <span style={{ flex: 1 }}><strong>Tu semana con el Tarot</strong><br /><span className="small muted">Lectura de 3 cartas y rituales de luna · 🔒 Círculo</span></span>
+        <span aria-hidden="true" style={{ fontWeight: 900, color: 'var(--primary)' }}>›</span>
+      </Link>
+
       <Link to="/meditaciones" className="card row" style={{ textDecoration: 'none', color: 'inherit', background: 'var(--sky)', border: 'none' }}>
         <span style={{ fontSize: 30 }} aria-hidden="true">🧘</span>
         <span style={{ flex: 1 }}><strong>Medita con Alejandro</strong><br /><span className="small muted">Meditaciones guiadas · 🔒 Círculo</span></span>
