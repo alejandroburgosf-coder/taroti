@@ -2,7 +2,7 @@
 // Seguridad: del aviso solo usamos su id y volvemos a pedir el evento a Stripe con nuestra clave.
 // Así un aviso falso no puede abrir nada. Los avisos de otras ventas (GHL, talleres) se ignoran.
 import type Stripe from 'npm:stripe@23.4.0'
-import { guardarDesdeSuscripcion, sb, stripe } from '../_shared/stripe.ts'
+import { avisarGHL, guardarDesdeSuscripcion, sb, stripe } from '../_shared/stripe.ts'
 
 async function suscripcionDe(id: string | null | undefined) {
   if (!id) return null
@@ -46,6 +46,22 @@ Deno.serve(async (req) => {
         if (det?.metadata?.app !== 'taroti') return new Response('ok')
         sub = await suscripcionDe(typeof subId === 'string' ? subId : subId?.id)
         break
+      }
+      case 'customer.subscription.trial_will_end': {
+        // 3 días antes de que termine la primera semana: aviso para que GHL mande el correo
+        if (o.metadata?.app !== 'taroti') return new Response('ok')
+        const email = String(o.metadata?.email ?? '')
+        const item = o.items?.data?.[0]
+        await avisarGHL({
+          email,
+          plan: o.metadata?.plan,
+          periodo: o.metadata?.periodo,
+          evento: 'fin_de_prueba',
+          fecha_cobro: o.trial_end ? new Date(o.trial_end * 1000).toISOString() : null,
+          importe_usd: item?.price?.unit_amount ? item.price.unit_amount / 100 : null,
+        })
+        await anotar(email, 'aviso fin de prueba')
+        return new Response('ok')
       }
       case 'customer.subscription.created':
       case 'customer.subscription.updated':

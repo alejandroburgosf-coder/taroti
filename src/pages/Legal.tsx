@@ -109,11 +109,11 @@ export function Terminos() {
       <h2>Lo gratis y lo de pago</h2>
       <p>La app es gratis. Hay planes de pago con más contenido:</p>
       <ul>
-        <li><strong>Círculo Consciente:</strong> 33 USD al mes.</li>
+        <li><strong>Círculo Consciente:</strong> 33 USD al mes, 79 USD cada 3 meses o 139 USD cada 6 meses. La primera vez, la primera semana cuesta 1 USD; desde el día 8 se cobra la forma de pago elegida.</li>
         <li><strong>Familia Consciente:</strong> 97 USD al mes.</li>
         <li><strong>Aquelarre Consciente:</strong> 997 USD por 6 meses de acompañamiento.</li>
       </ul>
-      <p>Los planes mensuales se renuevan solos cada mes hasta que los canceles. Puedes cancelar cuando quieras. Al cancelar, sigues teniendo acceso hasta el final del mes que ya pagaste.</p>
+      <p>Los planes se renuevan solos al final de cada periodo (1, 3 o 6 meses) hasta que los canceles. Antes de que termine la primera semana te avisamos por correo. Puedes cancelar cuando quieras desde la app, también durante la primera semana, y no se cobra nada más. Al cancelar, sigues teniendo acceso hasta el final del periodo que ya pagaste.</p>
       <p>Los precios están en dólares (USD). Tu banco puede cobrarte en tu moneda con su cambio. Verás el total antes de pagar.</p>
       <p>Los pagos los gestiona Stripe, que también tiene sus propias condiciones. Quien pagó por Hotmart sigue con las condiciones de Hotmart.</p>
       <h2>Devoluciones</h2>
@@ -139,7 +139,7 @@ export function Devoluciones() {
       </ul>
       <p>El dinero vuelve a tu misma tarjeta o medio de pago. El plazo depende de tu banco.</p>
       <h2>Cancelar tu plan mensual</h2>
-      <p>Puedes cancelar cuando quieras, en dos toques, dentro de Taroti: Perfil › «Cancelar o gestionar mi plan». No hay permanencia ni penalización. Sigues con acceso hasta el final del mes que ya pagaste. Después no se cobra nada más.</p>
+      <p>Puedes cancelar cuando quieras, en dos toques, dentro de Taroti: Perfil › «Cancelar o gestionar mi plan». No hay permanencia ni penalización. Sigues con acceso hasta el final del periodo que ya pagaste. Si cancelas en tu primera semana, no se cobra nada más después del 1 USD.</p>
       <h2>Después de los {EMPRESA.garantiaDias} días</h2>
       <p>Los meses ya empezados no se devuelven, pero tu plan no se renueva más en cuanto lo cancelas.</p>
     </Pagina>

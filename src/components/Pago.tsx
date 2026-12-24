@@ -77,7 +77,7 @@ export async function esperarPlan(recargar: () => Promise<number>, sesion?: stri
   return false
 }
 
-export function PagoStripe({ plan, titulo, emailInicial, cerrar }: { plan: 'circulo' | 'familia'; titulo: string; emailInicial?: string; cerrar: () => void }) {
+export function PagoStripe({ plan, periodo = 'mensual', titulo, emailInicial, cerrar }: { plan: 'circulo' | 'familia'; periodo?: string; titulo: string; emailInicial?: string; cerrar: () => void }) {
   const { email, recargar } = useAcceso()
   const caja = useRef<HTMLDivElement>(null)
   const [fase, setFase] = useState<'cargando' | 'pagando' | 'abriendo' | 'listo' | 'error'>('cargando')
@@ -95,18 +95,17 @@ export function PagoStripe({ plan, titulo, emailInicial, cerrar }: { plan: 'circ
     let pago: StripeEmbeddedCheckout | null = null
     let sesion = ''
     ;(async () => {
-      const stripe = await loadStripe(STRIPE.clavePublica)
+      // Primero pedimos el pago a nuestro servidor: si falla, mostramos un aviso claro en español
+      const [stripe, r] = await Promise.all([loadStripe(STRIPE.clavePublica), llamarPago('abrir', { plan, periodo })])
       if (!stripe) throw new Error('stripe')
+      if (!r.clientSecret) {
+        setError(r.error ?? '')
+        throw new Error(r.error ?? 'pago')
+      }
+      const secreto = r.clientSecret
+      sesion = secreto.split('_secret_')[0]
       pago = await stripe.createEmbeddedCheckoutPage({
-        fetchClientSecret: async () => {
-          const r = await llamarPago('abrir', { plan })
-          if (!r.clientSecret) {
-            setError(r.error ?? '')
-            throw new Error(r.error ?? 'pago')
-          }
-          sesion = r.clientSecret.split('_secret_')[0]
-          return r.clientSecret
-        },
+        fetchClientSecret: async () => secreto,
         onComplete: async () => {
           setFase('abriendo')
           const ok = await esperarPlan(recargar, sesion)
@@ -126,7 +125,7 @@ export function PagoStripe({ plan, titulo, emailInicial, cerrar }: { plan: 'circ
       vivo = false
       pago?.destroy()
     }
-  }, [email, plan, recargar])
+  }, [email, plan, periodo, recargar])
 
   return (
     <div className="pago" role="dialog" aria-modal="true" aria-label={titulo}>
@@ -210,7 +209,7 @@ export function MiPlan({ cerrar }: { cerrar: () => void }) {
           <section key={p.plan} className="card stack">
             <h2>{nombre[p.plan]}</h2>
             {p.via === 'otro' && <p className="small muted">Acceso regalado por la escuela.</p>}
-            {p.via !== 'otro' && p.estado === 'activo' && <p className="small">Se renueva solo cada mes. Próximo cobro antes del <strong>{fecha(p.hasta)}</strong>.</p>}
+            {p.via !== 'otro' && p.estado === 'activo' && <p className="small">Se renueva sola. Próximo cobro antes del <strong>{fecha(p.hasta)}</strong>. Te avisamos por correo.</p>}
             {p.estado === 'cancelado' && <p className="small">Cancelado. Sigues con acceso hasta el <strong>{fecha(p.hasta)}</strong>.</p>}
             {p.via === 'stripe' && p.estado === 'activo' && preguntando !== p.plan && (
               <button className="btn white block" onClick={() => setPreguntando(p.plan)}>Cancelar mi plan</button>

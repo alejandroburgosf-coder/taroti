@@ -10,32 +10,71 @@ export const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', {
 export const sb: SupabaseClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 
 export type PlanPago = 'circulo' | 'familia'
+export type Periodo = 'mensual' | 'trimestral' | 'semestral'
 
-// Cada plan tiene su precio en Stripe, encontrado por su «lookup key».
+// Cada precio vive en Stripe y se encuentra por su «lookup key».
 // Si aún no existe, se crea la primera vez que alguien quiere pagar.
-export const PRECIOS: Record<PlanPago, { clave: string; nombre: string; centavos: number }> = {
-  circulo: { clave: 'taroti_circulo_mensual_usd', nombre: 'Taroti · Círculo Consciente', centavos: 3300 },
-  familia: { clave: 'taroti_familia_mensual_usd', nombre: 'Taroti · Familia Consciente', centavos: 9700 },
+type Precio = { clave: string; nombre: string; centavos: number; meses: number }
+export const PRECIOS: Record<PlanPago, Partial<Record<Periodo, Precio>>> = {
+  circulo: {
+    mensual: { clave: 'taroti_circulo_mensual_usd', nombre: 'Taroti · Círculo Consciente', centavos: 3300, meses: 1 },
+    trimestral: { clave: 'taroti_circulo_trimestral_usd', nombre: 'Taroti · Círculo Consciente', centavos: 7900, meses: 3 },
+    semestral: { clave: 'taroti_circulo_semestral_usd', nombre: 'Taroti · Círculo Consciente', centavos: 13900, meses: 6 },
+  },
+  familia: {
+    mensual: { clave: 'taroti_familia_mensual_usd', nombre: 'Taroti · Familia Consciente', centavos: 9700, meses: 1 },
+  },
 }
+
+// Primera semana por 1 USD (solo la primera vez que alguien se suscribe)
+export const PRUEBA = { clave: 'taroti_prueba_7dias_usd', nombre: 'Taroti · Primera semana', centavos: 100, dias: 7 }
 
 export function esPlan(p: unknown): p is PlanPago {
   return p === 'circulo' || p === 'familia'
 }
+export function esPeriodo(p: unknown): p is Periodo {
+  return p === 'mensual' || p === 'trimestral' || p === 'semestral'
+}
 
-export async function precioDe(plan: PlanPago): Promise<string> {
-  const p = PRECIOS[plan]
+async function productoDe(nombre: string, plan: string) {
+  const busca = await stripe.products.search({ query: `metadata['app']:'taroti' AND metadata['plan']:'${plan}' AND active:'true'`, limit: 1 })
+  return busca.data[0]?.id ?? (await stripe.products.create({ name: nombre, metadata: { app: 'taroti', plan } })).id
+}
+
+export async function precioDe(plan: PlanPago, periodo: Periodo): Promise<string | null> {
+  const p = PRECIOS[plan][periodo]
+  if (!p) return null
   const lista = await stripe.prices.list({ lookup_keys: [p.clave], active: true, limit: 1 })
   if (lista.data[0]) return lista.data[0].id
-  const producto = await stripe.products.create({ name: p.nombre, metadata: { app: 'taroti', plan } })
   const precio = await stripe.prices.create({
-    product: producto.id,
+    product: await productoDe(p.nombre, plan),
     currency: 'usd',
     unit_amount: p.centavos,
-    recurring: { interval: 'month' },
+    recurring: { interval: 'month', interval_count: p.meses },
     lookup_key: p.clave,
-    metadata: { app: 'taroti', plan },
+    metadata: { app: 'taroti', plan, periodo },
   })
   return precio.id
+}
+
+export async function precioPrueba(): Promise<string> {
+  const lista = await stripe.prices.list({ lookup_keys: [PRUEBA.clave], active: true, limit: 1 })
+  if (lista.data[0]) return lista.data[0].id
+  const precio = await stripe.prices.create({
+    product: await productoDe(PRUEBA.nombre, 'prueba'),
+    currency: 'usd',
+    unit_amount: PRUEBA.centavos,
+    lookup_key: PRUEBA.clave,
+    metadata: { app: 'taroti', plan: 'prueba' },
+  })
+  return precio.id
+}
+
+// ¿Ya tuvo alguna suscripción de Taroti? Entonces ya usó su primera semana
+export async function yaSeSuscribio(cliente: string | undefined): Promise<boolean> {
+  if (!cliente) return false
+  const subs = await stripe.subscriptions.list({ customer: cliente, status: 'all', limit: 100 })
+  return subs.data.some((s) => s.metadata?.app === 'taroti')
 }
 
 // Fin del periodo pagado de una suscripción (en la API actual vive en cada línea)

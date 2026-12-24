@@ -145,7 +145,8 @@ export function Planes() {
     return base + (base.includes('?') ? '&' : '?') + q.toString()
   }
   const [pagando, setPagando] = useState<{ url: string; titulo: string } | null>(null)
-  const [conStripe, setConStripe] = useState<{ plan: 'circulo' | 'familia'; titulo: string } | null>(null)
+  const [conStripe, setConStripe] = useState<{ plan: 'circulo' | 'familia'; periodo: string; titulo: string } | null>(null)
+  const [periodo, setPeriodo] = useState<string>('trimestral')
   const dentro = (u: string) => u.startsWith('https://pay.hotmart.com/')
   const { recargar } = useAcceso()
   const nav = useNavigate()
@@ -164,14 +165,47 @@ export function Planes() {
   return (
     <main className="app stack">
       {pagando && <PagoDentro url={pagando.url} titulo={pagando.titulo} cerrar={() => setPagando(null)} />}
-      {conStripe && <PagoStripe plan={conStripe.plan} titulo={conStripe.titulo} emailInicial={correo} cerrar={() => setConStripe(null)} />}
+      {conStripe && <PagoStripe plan={conStripe.plan} periodo={conStripe.periodo} titulo={conStripe.titulo} emailInicial={correo} cerrar={() => setConStripe(null)} />}
       <Cabecera titulo="Elige tu camino" sub="Planes" />
       <p className="muted">La app es gratis para siempre. Si quieres ir más hondo, aquí tienes tus caminos.</p>
       {PLANES.filter((p) => !p.oculto).map((p) => (
         <section key={p.id} className={'plan' + (p.destacado ? ' destacado' : '')} style={{ background: p.color }}>
           {p.destacado && <span className="badge">Con Alejandro</span>}
           <h2>{p.nombre}</h2>
-          <p className="mt8"><span className="precio">{p.precio}</span> <span className="muted">{p.periodo}</span></p>
+          {!p.periodos && <p className="mt8"><span className="precio">{p.precio}</span> <span className="muted">{p.periodo}</span></p>}
+          {p.periodos && (() => {
+            const elegido = p.periodos.find((x) => x.id === periodo) ?? p.periodos[0]
+            const semanas = (m: number) => (m * 52) / 12
+            const usd = (n: number) => n.toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+            const cada = (m: number) => (m === 1 ? 'cada mes' : `cada ${m} meses`)
+            return (
+              <div className="stack" style={{ gap: 8, margin: '10px 0 14px' }}>
+                {p.prueba && <p className="badge" style={{ position: 'static', alignSelf: 'flex-start' }}>🎁 Primera semana por 1 USD</p>}
+                <div role="radiogroup" aria-label="Forma de pago" className="stack" style={{ gap: 8 }}>
+                  {p.periodos.map((x) => (
+                    <button
+                      key={x.id}
+                      role="radio"
+                      aria-checked={x.id === elegido.id}
+                      className={'periodo' + (x.id === elegido.id ? ' activo' : '')}
+                      onClick={() => setPeriodo(x.id)}
+                    >
+                      <span className="stack" style={{ gap: 2, alignItems: 'flex-start' }}>
+                        <strong>{x.nombre}{x.destacado && <span className="periodo-etiqueta">Más elegido</span>}</strong>
+                        <span className="small muted">{x.total} USD {cada(x.meses)}</span>
+                      </span>
+                      <span className="periodo-semana"><strong>{usd(x.total / semanas(x.meses))} USD</strong><span className="small muted">/semana</span></span>
+                    </button>
+                  ))}
+                </div>
+                <p className="small" style={{ margin: 0 }}>
+                  {p.prueba
+                    ? <>Hoy pagas <strong>1 USD</strong> por tu primera semana. Desde el día 8 se cobran <strong>{elegido.total} USD {cada(elegido.meses)}</strong>. Te avisamos por correo antes del cobro. Cancelas cuando quieras desde la app.</>
+                    : <>Se cobran <strong>{elegido.total} USD {cada(elegido.meses)}</strong>. Cancelas cuando quieras desde la app.</>}
+                </p>
+              </div>
+            )
+          })()}
           <ul>{p.incluye.map((x) => <li key={x}>{x}</li>)}</ul>
           {p.nota && <p className="small muted" style={{ marginTop: -6, marginBottom: 12 }}>{p.nota}</p>}
           {!ENLACES.checkout[p.id] && p.id === 'aquelarre' ? (
@@ -179,8 +213,8 @@ export function Planes() {
               Quiero hablar con Alejandro
             </EnlaceExterno>
           ) : STRIPE.clavePublica && STRIPE.planes.includes(p.id) ? (
-            <button className="btn block" onClick={() => setConStripe({ plan: p.id as 'circulo' | 'familia', titulo: p.nombre })}>
-              Elegir {p.nombre.split(' ')[0]}
+            <button className="btn block" onClick={() => setConStripe({ plan: p.id as 'circulo' | 'familia', periodo: p.periodos ? periodo : 'mensual', titulo: p.nombre })}>
+              {p.prueba ? 'Empezar por 1 USD' : `Elegir ${p.nombre.split(' ')[0]}`}
             </button>
           ) : dentro(ENLACES.checkout[p.id]) ? (
             <button className="btn block" onClick={() => setPagando({ url: enlace(ENLACES.checkout[p.id]), titulo: p.nombre })}>
@@ -195,7 +229,7 @@ export function Planes() {
       ))}
       <section className="card stack small" style={{ gap: 6 }}>
         <p>• Precios en dólares (USD). Tu banco puede cobrar en tu moneda con su cambio. Verás el total antes de pagar.</p>
-        <p>• El Círculo se renueva solo cada mes. Cancelas cuando quieras, sin permanencia.</p>
+        <p>• La primera semana por 1 USD es solo la primera vez. Después, el Círculo se renueva solo según la forma de pago que elegiste: cada mes, cada 3 meses o cada 6 meses. Sin permanencia.</p>
         <p>• El Aquelarre son 6 meses de acompañamiento con Alejandro. Escríbele y te cuenta si es para ti.</p>
         <p>• Garantía de 7 días: si no te convence, te devolvemos el dinero.</p>
       </section>

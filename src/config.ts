@@ -51,6 +51,10 @@ export const PLANES: {
   periodo: string
   color: string
   destacado?: boolean
+  // Formas de pago (cobro cada N meses). Se muestran por semana, con el cobro real bien claro.
+  periodos?: { id: 'mensual' | 'trimestral' | 'semestral'; nombre: string; total: number; meses: number; destacado?: boolean }[]
+  // Primera semana por 1 USD (solo la primera vez)
+  prueba?: boolean
   // Oculto en la pantalla de planes (p. ej. mientras su contenido no esté dentro de la app)
   oculto?: boolean
   incluye: string[]
@@ -62,6 +66,12 @@ export const PLANES: {
     precio: '33 USD',
     periodo: 'al mes',
     color: 'var(--mint)',
+    prueba: true,
+    periodos: [
+      { id: 'mensual', nombre: 'Mensual', total: 33, meses: 1 },
+      { id: 'trimestral', nombre: 'Trimestral', total: 79, meses: 3, destacado: true },
+      { id: 'semestral', nombre: 'Semestral', total: 139, meses: 6 },
+    ],
     incluye: ['Lectura de la semana: 3 cartas cada lunes', 'Ritual de luna nueva y luna llena con el Tarot', 'Todas las meditaciones guiadas por Alejandro', 'La lectura completa de tu Arcano del Alma y su ritual'],
   },
   {

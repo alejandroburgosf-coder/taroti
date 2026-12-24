@@ -1,7 +1,7 @@
 // Pago con Stripe DENTRO de Taroti. Solo para personas con sesión iniciada.
 // Acciones: abrir (crea el pago incrustado), confirmar (abre el plan al terminar),
 // estado (planes de Stripe de la persona), cancelar y reanudar.
-import { esPlan, guardarDesdeSuscripcion, precioDe, sb, stripe } from '../_shared/stripe.ts'
+import { PRUEBA, esPeriodo, esPlan, guardarDesdeSuscripcion, precioDe, precioPrueba, sb, stripe, yaSeSuscribio } from '../_shared/stripe.ts'
 
 const ORIGENES = ['https://taroti.aleburgos.com', 'http://localhost:5173', 'http://localhost:4173']
 
@@ -39,15 +39,20 @@ Deno.serve(async (req) => {
   try {
     if (accion === 'abrir') {
       const plan = body.plan
-      if (!esPlan(plan)) return responder({ error: 'plan' }, 400)
-      const precio = await precioDe(plan)
+      const periodo = body.periodo ?? 'mensual'
+      if (!esPlan(plan) || !esPeriodo(periodo)) return responder({ error: 'plan' }, 400)
+      const precio = await precioDe(plan, periodo)
+      if (!precio) return responder({ error: 'plan' }, 400)
       const existentes = await stripe.customers.list({ email, limit: 1 })
       const cliente = existentes.data[0]?.id
+      // Primera semana por 1 USD: solo para el Círculo y solo la primera vez
+      const conPrueba = plan === 'circulo' && !(await yaSeSuscribio(cliente))
       const base = origen && ORIGENES.includes(origen) ? origen : ORIGENES[0]
+      const datos = { app: 'taroti', plan, periodo, email }
       const sesion = await stripe.checkout.sessions.create({
         ui_mode: 'embedded_page',
         mode: 'subscription',
-        line_items: [{ price: precio, quantity: 1 }],
+        line_items: [{ price: precio, quantity: 1 }, ...(conPrueba ? [{ price: await precioPrueba(), quantity: 1 }] : [])],
         ...(cliente ? { customer: cliente } : { customer_email: email }),
         // Sin Link (pide códigos por SMS) ni métodos que tardan días en confirmarse
         excluded_payment_method_types: ['link', 'sepa_debit', 'klarna', 'bancontact', 'ideal', 'eps', 'p24', 'blik'] as any,
@@ -55,8 +60,14 @@ Deno.serve(async (req) => {
         return_url: `${base}/planes?pago={CHECKOUT_SESSION_ID}`,
         locale: 'es',
         allow_promotion_codes: true,
-        metadata: { app: 'taroti', plan, email },
-        subscription_data: { metadata: { app: 'taroti', plan, email } },
+        metadata: datos,
+        subscription_data: {
+          metadata: datos,
+          ...(conPrueba ? { trial_period_days: PRUEBA.dias, trial_settings: { end_behavior: { missing_payment_method: 'cancel' } } } : {}),
+        },
+        ...(conPrueba
+          ? { custom_text: { submit: { message: 'Hoy pagas 1 USD por tu primera semana. Después se renueva solo al precio de tu plan. Te avisamos antes del cobro y cancelas cuando quieras desde la app.' } } }
+          : {}),
       })
       return responder({ clientSecret: sesion.client_secret })
     }
