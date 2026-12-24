@@ -9,6 +9,7 @@ import { useAcceso } from '../lib/acceso'
 import { YaTengoElPlan } from '../components/Acceso'
 import { Portada } from '../components/Portada'
 import { MiPlan, PagoDentro, PagoStripe, esperarPlan } from '../components/Pago'
+import { RegaloNavidad, TarjetaRegalo, hayNavidad, regaloVigente, useRegalo } from '../components/Regalo'
 
 
 export function Familia() {
@@ -147,6 +148,9 @@ export function Planes() {
   const [pagando, setPagando] = useState<{ url: string; titulo: string } | null>(null)
   const [conStripe, setConStripe] = useState<{ plan: 'circulo' | 'familia'; periodo: string; titulo: string } | null>(null)
   const [periodo, setPeriodo] = useState<string>('semestral')
+  const regalo = useRegalo()
+  const [verRegalo, setVerRegalo] = useState(false)
+  const descuento = regaloVigente(regalo) ? regalo.importe / 100 : 0
   const dentro = (u: string) => u.startsWith('https://pay.hotmart.com/')
   const { recargar } = useAcceso()
   const nav = useNavigate()
@@ -166,6 +170,7 @@ export function Planes() {
     <main className="app stack">
       {pagando && <PagoDentro url={pagando.url} titulo={pagando.titulo} cerrar={() => setPagando(null)} />}
       {conStripe && <PagoStripe plan={conStripe.plan} periodo={conStripe.periodo} titulo={conStripe.titulo} emailInicial={correo} cerrar={() => setConStripe(null)} />}
+      {verRegalo && <RegaloNavidad cerrar={() => setVerRegalo(false)} />}
       <Cabecera titulo="Elige tu camino" sub="Planes" />
       <p className="muted">La app es gratis para siempre. Si quieres ir más hondo, aquí tienes tus caminos.</p>
       {PLANES.filter((p) => !p.oculto).map((p) => (
@@ -184,6 +189,11 @@ export function Planes() {
             return (
               <div className="stack" style={{ gap: 10, margin: '10px 0 14px' }}>
                 {oferta && <CuentaAtras hasta={OFERTA.hasta} nombre={OFERTA.nombre} />}
+                {regaloVigente(regalo) ? (
+                  <TarjetaRegalo regalo={regalo} pequena />
+                ) : hayNavidad() && regalo === null ? (
+                  <button className="regalo-aviso" onClick={() => setVerRegalo(true)}>🎁 Tienes un regalo de Navidad sin abrir · <u>Ábrelo</u></button>
+                ) : null}
                 {p.prueba && <p className="regalo-prueba">🎁 <strong>Pruébalo 3 días por 1 USD</strong></p>}
                 <div role="radiogroup" aria-label="Forma de pago" className="stack" style={{ gap: 10 }}>
                   {p.periodos.map((x) => {
@@ -223,7 +233,7 @@ export function Planes() {
                 )}
                 <p className="small muted" style={{ margin: 0 }}>
                   {p.prueba
-                    ? <>Hoy pagas 1 USD por tus primeros 3 días. Desde el día 4 se cobran {precioDe(elegido)} USD {cada(elegido.meses)}. Te avisamos por correo antes del cobro. Cancelas cuando quieras desde la app.</>
+                    ? <>Hoy pagas 1 USD por tus primeros 3 días. Desde el día 4 se cobran {precioDe(elegido)} USD {cada(elegido.meses)}{descuento > 0 && <> (el primer cobro, {precioDe(elegido) - descuento} USD con tu tarjeta regalo)</>}. Te avisamos por correo antes del cobro. Cancelas cuando quieras desde la app.</>
                     : <>Se cobran {precioDe(elegido)} USD {cada(elegido.meses)}. Cancelas cuando quieras desde la app.</>}
                 </p>
               </div>
@@ -256,6 +266,7 @@ export function Planes() {
       <section className="card stack small" style={{ gap: 6 }}>
         <p>• Precios en dólares (USD). Tu banco puede cobrar en tu moneda con su cambio. Verás el total antes de pagar.</p>
         <p>• Oferta de Reyes: 59 USD cada 3 meses o 99 USD cada 6 meses para quien entre hasta el 6 de enero de 2027 a las 23:59 (hora de España). Mantienes ese precio mientras sigas en el Círculo, sin cortes.</p>
+        <p>• Regalo de Navidad: una tarjeta regalo por correo, de 10 a 25 USD según el regalo que elijas. Se descuenta sola del primer cobro del Círculo y vale 48 horas desde que la abres.</p>
         <p>• Los 3 días por 1 USD son solo la primera vez. Después, el Círculo se renueva solo según la forma de pago que elegiste: cada mes, cada 3 meses o cada 6 meses. Sin permanencia.</p>
         <p>• El Aquelarre son 6 meses de acompañamiento con Alejandro. Escríbele y te cuenta si es para ti.</p>
         <p>• Garantía de 7 días: si no te convence, te devolvemos el dinero.</p>

@@ -267,3 +267,33 @@ p { margin: 0; }
 @keyframes latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
 @keyframes brillo { 0%, 100% { box-shadow: 0 0 0 0 rgba(217,165,32,.0); } 50% { box-shadow: 0 0 0 6px rgba(217,165,32,.25); } }
 @media (prefers-reduced-motion: reduce) { .btn-latido, .regalo-prueba { animation: none; } }
+
+/* Regalo de Navidad */
+.velo-centro { align-items: center; padding: 16px; }
+.regalo-hoja { position: relative; border-radius: 26px; max-width: 420px; background: linear-gradient(180deg, #fff6e6, #fff 45%); }
+.regalo-cerrar { position: absolute; top: 10px; right: 12px; border: none; background: rgba(0,0,0,.06); width: 34px; height: 34px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+.regalo-copos { text-align: center; font-size: 26px; margin: 0; letter-spacing: 6px; }
+.regalo-confeti { font-size: 30px; margin: 0; animation: salta .6s ease; }
+.regalo-cajas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 8px 4px 4px; }
+.regalo-caja { position: relative; height: 92px; border: none; background: none; cursor: pointer; animation: baila 2.4s ease-in-out infinite; padding: 0; }
+.regalo-caja .rc-caja { position: absolute; left: 10%; right: 10%; bottom: 0; height: 62%; border-radius: 10px; background: linear-gradient(90deg, transparent 42%, var(--l) 42% 58%, transparent 58%), var(--c); box-shadow: 0 6px 14px rgba(0,0,0,.12); }
+.regalo-caja .rc-tapa { position: absolute; left: 4%; right: 4%; bottom: 58%; height: 20%; border-radius: 8px; background: linear-gradient(90deg, transparent 42%, var(--l) 42% 58%, transparent 58%), var(--c); filter: brightness(1.06); box-shadow: 0 3px 8px rgba(0,0,0,.1); transition: transform .6s ease; z-index: 1; }
+.regalo-caja .rc-tapa::after { content: '🎀'; position: absolute; left: 50%; top: -20px; transform: translateX(-50%); font-size: 26px; }
+.regalo-caja.abriendo { animation: tiembla .35s ease-in-out 3; }
+.regalo-caja.abriendo .rc-tapa { transform: translateY(-26px) rotate(-14deg); transition-delay: 1s; }
+.regalo-caja.apagada { opacity: .35; animation: none; }
+.tarjeta-regalo { position: relative; width: 100%; border-radius: 20px; padding: 22px 18px 16px; text-align: center; color: #fff; background: radial-gradient(circle at 15% 20%, rgba(255,255,255,.25) 0 8%, transparent 9%), radial-gradient(circle at 85% 30%, rgba(255,255,255,.2) 0 5%, transparent 6%), linear-gradient(135deg, #5b4cd6, #8a5cf0 55%, #d9a520); box-shadow: 0 10px 28px rgba(91,76,214,.35); animation: aparece .5s ease; }
+.tarjeta-regalo p { margin: 0; }
+.tr-lazo { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 34px; }
+.tr-titulo { font-weight: 800; font-size: 14px; letter-spacing: .3px; opacity: .95; }
+.tr-importe { font-size: 46px; font-weight: 900; line-height: 1.1; margin: 4px 0 !important; text-shadow: 0 2px 10px rgba(0,0,0,.15); }
+.tr-texto { font-size: 14px; opacity: .95; }
+.tr-caduca { margin-top: 10px !important; display: inline-block; background: rgba(255,255,255,.2); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.tarjeta-regalo.pequena { padding: 16px 14px 12px; }
+.tarjeta-regalo.pequena .tr-importe { font-size: 32px; }
+.regalo-aviso { width: 100%; border: 2px dashed var(--gold); background: #fff8e6; border-radius: 16px; padding: 12px; font: inherit; font-weight: 800; cursor: pointer; animation: brillo 2.4s ease-in-out infinite; }
+@keyframes baila { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-4px) rotate(-3deg); } 75% { transform: translateY(-2px) rotate(3deg); } }
+@keyframes tiembla { 0%, 100% { transform: rotate(0) scale(1.1); } 25% { transform: rotate(-8deg) scale(1.1); } 75% { transform: rotate(8deg) scale(1.1); } }
+@keyframes aparece { from { transform: scale(.7) rotate(-4deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes salta { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .regalo-caja, .regalo-aviso, .tarjeta-regalo { animation: none; } }

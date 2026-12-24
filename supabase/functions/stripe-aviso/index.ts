@@ -2,7 +2,7 @@
 // Seguridad: del aviso solo usamos su id y volvemos a pedir el evento a Stripe con nuestra clave.
 // Así un aviso falso no puede abrir nada. Los avisos de otras ventas (GHL, talleres) se ignoran.
 import type Stripe from 'npm:stripe@23.4.0'
-import { avisarGHL, guardarDesdeSuscripcion, sb, stripe } from '../_shared/stripe.ts'
+import { avisarGHL, cuponRegalo, guardarDesdeSuscripcion, sb, stripe } from '../_shared/stripe.ts'
 
 async function suscripcionDe(id: string | null | undefined) {
   if (!id) return null
@@ -38,6 +38,11 @@ Deno.serve(async (req) => {
       case 'checkout.session.async_payment_succeeded':
         if (o.metadata?.app !== 'taroti') return new Response('ok')
         sub = await suscripcionDe(o.subscription)
+        // Tarjeta regalo de Navidad: se aplica al siguiente cobro del plan (tras los 3 días por 1 USD)
+        if (sub && Number(o.metadata?.premio) > 0 && !(sub.discounts?.length)) {
+          await stripe.subscriptions.update(sub.id, { discounts: [{ coupon: await cuponRegalo(Number(o.metadata.premio)) }] })
+          await sb.from('regalo_navidad').update({ usado: true }).eq('email', String(o.metadata.email ?? ''))
+        }
         break
       case 'invoice.paid': {
         // Vale para versiones nuevas (parent.subscription_details) y antiguas (subscription_details + subscription) de la API

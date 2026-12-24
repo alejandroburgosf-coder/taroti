@@ -6,6 +6,7 @@ import { Cabecera } from '../components/Marco'
 import { ENLACES } from '../config'
 import { cartaDeLaSemana, cartaDelDia, consejoDelDia } from '../data/cartas'
 import { useEstado } from '../lib/estado'
+import { RegaloNavidad, useRegaloAutomatico } from '../components/Regalo'
 
 function saludo() {
   const h = new Date().getHours()
@@ -28,10 +29,12 @@ export default function Hoy() {
   const consejo = consejoDelDia()
   const [verSemana, setVerSemana] = useState(false)
   const { puede, instalar, abierta, cerrar } = useInstalar()
+  const regaloAuto = useRegaloAutomatico()
   const hechos = [hoy.carta, hoy.consejo, hoy.respira].filter(Boolean).length
 
   return (
     <main className="app stack">
+      {regaloAuto.abierto && <RegaloNavidad cerrar={regaloAuto.cerrar} />}
       <Cabecera sub={saludo() + ','} titulo={perfil?.nombre ?? 'Hola'} />
 
       <section className="card" aria-labelledby="ritual">

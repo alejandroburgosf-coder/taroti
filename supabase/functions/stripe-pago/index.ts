@@ -1,7 +1,7 @@
 // Pago con Stripe DENTRO de Taroti. Solo para personas con sesión iniciada.
 // Acciones: abrir (crea el pago incrustado), confirmar (abre el plan al terminar),
 // estado (planes de Stripe de la persona), cancelar y reanudar.
-import { PRUEBA, esPeriodo, esPlan, guardarDesdeSuscripcion, precioDe, precioPrueba, sb, stripe, yaSeSuscribio } from '../_shared/stripe.ts'
+import { PRUEBA, REGALO, esPeriodo, sortearPremio, esPlan, guardarDesdeSuscripcion, precioDe, precioPrueba, sb, stripe, yaSeSuscribio } from '../_shared/stripe.ts'
 
 const ORIGENES = ['https://taroti.aleburgos.com', 'http://localhost:5173', 'http://localhost:4173']
 
@@ -48,7 +48,10 @@ Deno.serve(async (req) => {
       // Primeros 3 días por 1 USD: solo para el Círculo y solo la primera vez
       const conPrueba = plan === 'circulo' && !(await yaSeSuscribio(cliente))
       const base = origen && ORIGENES.includes(origen) ? origen : ORIGENES[0]
-      const datos = { app: 'taroti', plan, periodo, email }
+      // Regalo de Navidad (si lo tiene y sigue vigente): se descuenta del primer cobro del plan
+      const { data: r } = await sb.from('regalo_navidad').select('importe, caduca, usado').eq('email', email).maybeSingle()
+      const premio = r && !r.usado && Date.parse(r.caduca) > Date.now() ? r.importe : 0
+      const datos: Record<string, string> = { app: 'taroti', plan, periodo, email, ...(premio ? { premio: String(premio) } : {}) }
       const sesion = await stripe.checkout.sessions.create({
         ui_mode: 'embedded_page',
         mode: 'subscription',
@@ -66,8 +69,8 @@ Deno.serve(async (req) => {
           ...(conPrueba ? { trial_period_days: PRUEBA.dias, trial_settings: { end_behavior: { missing_payment_method: 'cancel' } } } : {}),
         },
         ...(conPrueba
-          ? { custom_text: { submit: { message: 'Hoy pagas 1 USD por tus primeros 3 días. Después se renueva solo al precio de tu plan. Te avisamos antes del cobro y cancelas cuando quieras desde la app.' } } }
-          : {}),
+          ? { custom_text: { submit: { message: `Hoy pagas 1 USD por tus primeros 3 días. Después se renueva solo al precio de tu plan${premio ? ` (con tu tarjeta regalo de ${premio / 100} USD descontada en el primer cobro)` : ''}. Te avisamos antes del cobro y cancelas cuando quieras desde la app.` } } }
+          : premio ? { custom_text: { submit: { message: `Tu tarjeta regalo de ${premio / 100} USD se descuenta en tu próximo cobro.` } } } : {}),
       })
       return responder({ clientSecret: sesion.client_secret })
     }
@@ -80,6 +83,21 @@ Deno.serve(async (req) => {
       if (sesion.status !== 'complete' || !sesion.subscription || typeof sesion.subscription === 'string') return responder({ listo: false })
       const r = await guardarDesdeSuscripcion(sesion.subscription, 'pago dentro de la app')
       return responder({ listo: r === 'activo' })
+    }
+
+    if (accion === 'regalo' || accion === 'elegir') {
+      const { data: r, error } = await sb.from('regalo_navidad').select('importe, caduca, usado').eq('email', email).maybeSingle()
+      if (error) throw error
+      if (r || accion === 'regalo') return responder({ regalo: r ?? null })
+      // Solo una vez por correo: si ya lo eligió, se devuelve el mismo
+      const nuevo = { email, importe: sortearPremio(), caduca: new Date(Date.now() + REGALO.horas * 36e5).toISOString() }
+      const { error: e2 } = await sb.from('regalo_navidad').insert(nuevo)
+      if (e2) {
+        const { data: ya } = await sb.from('regalo_navidad').select('importe, caduca, usado').eq('email', email).maybeSingle()
+        if (ya) return responder({ regalo: ya })
+        throw e2
+      }
+      return responder({ regalo: { importe: nuevo.importe, caduca: nuevo.caduca, usado: false } })
     }
 
     if (accion === 'estado') {

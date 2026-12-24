@@ -38,6 +38,29 @@ export const OFERTA = {
 }
 export const hayOferta = () => Date.now() <= OFERTA.hasta
 
+// Regalo de Navidad: cada persona elige 1 regalo por intuición. Todas ganan; el importe sale al azar (sin trucos). Vale 48 horas.
+export const REGALO = {
+  horas: 48,
+  // [centavos, probabilidad]
+  premios: [[1000, 45], [1500, 35], [2000, 15], [2500, 5]] as [number, number][],
+}
+export function sortearPremio(): number {
+  const total = REGALO.premios.reduce((s, [, p]) => s + p, 0)
+  let r = crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 * total
+  for (const [c, p] of REGALO.premios) {
+    if ((r -= p) < 0) return c
+  }
+  return REGALO.premios[0][0]
+}
+export async function cuponRegalo(centavos: number): Promise<string> {
+  const id = `taroti_regalo_${centavos}`
+  try {
+    return (await stripe.coupons.retrieve(id)).id
+  } catch {
+    return (await stripe.coupons.create({ id, amount_off: centavos, currency: 'usd', duration: 'once', name: `Tarjeta regalo de Navidad · ${centavos / 100} USD` })).id
+  }
+}
+
 // Primeros 3 días por 1 USD (solo la primera vez que alguien se suscribe)
 export const PRUEBA = { clave: 'taroti_prueba_3dias_usd', nombre: 'Taroti · Primeros 3 días', centavos: 100, dias: 3 }
 
