@@ -17,7 +17,8 @@ export default function Meditacion() {
   const activo = tiene('circulo')
   const m = MEDITACIONES.find((x) => x.id === id)
   const { datos, cargando } = useContenido<{ vimeo: string }>(m && activo ? `med-${m.id}` : null)
-  const vimeo = datos?.vimeo ?? ''
+  // «id» o «id:hash» (los vídeos ocultos de Vimeo necesitan su hash)
+  const [vimeo, hashVimeo] = (datos?.vimeo ?? '').split(':')
   const marco = useRef<HTMLIFrameElement>(null)
   const player = useRef<Player | null>(null)
   const [sonando, setSonando] = useState(false)
@@ -72,7 +73,7 @@ export default function Meditacion() {
         {vimeo && (
           <iframe
             ref={marco}
-            src={`https://player.vimeo.com/video/${vimeo}?title=0&byline=0&portrait=0&controls=0&dnt=1&playsinline=1`}
+            src={`https://player.vimeo.com/video/${vimeo}?${hashVimeo ? `h=${hashVimeo}&` : ''}title=0&byline=0&portrait=0&controls=0&dnt=1&playsinline=1`}
             allow="autoplay; fullscreen"
             title={m.nombre}
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, opacity: 0.01, borderRadius: 28 }}
