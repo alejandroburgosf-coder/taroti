@@ -352,3 +352,26 @@ p { margin: 0; }
 .regalo-en-planes { display: flex; flex-direction: column; gap: 6px; }
 .regalo-aplicada { margin: 0; text-align: center; font-size: 13px; font-weight: 700; color: #5b4cd6; }
 button.franja-oferta { border: none; font: inherit; color: inherit; cursor: pointer; text-align: left; font-weight: 700; }
+
+/* Planes v4: tres caminos con su color; todo lo de abajo toma el color del elegido */
+.caminos { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.camino { padding: 16px 4px 10px; min-width: 0; }
+.camino strong { font-size: 15px; }
+.camino .small { font-size: 12px; }
+.nivel-barras i { width: 14px; }
+.tema-circulo { --acento: #6b5ce7; --acento-texto: #fff; --fondo: #ece8ff; --borde: #c9c0ff; }
+.tema-esencial { --acento: #d9a520; --acento-texto: #3b2a00; --fondo: #fff1c2; --borde: #ecd38a; }
+.tema-profesional { --acento: #1f9e7a; --acento-texto: #fff; --fondo: #daf3e6; --borde: #9fd9c0; }
+.camino.tema-circulo, .camino.tema-esencial, .camino.tema-profesional { background: #fff; border-color: var(--borde); }
+.camino.activo { background: var(--fondo) !important; border-color: var(--acento) !important; box-shadow: 0 8px 20px color-mix(in srgb, var(--acento) 28%, transparent); }
+.camino .nivel-barras i.lleno { background: var(--acento); }
+.camino-incluye { color: var(--acento); }
+.plan.tema-circulo, .plan.tema-esencial, .plan.tema-profesional { background: var(--fondo); box-shadow: 0 0 0 2px var(--acento) inset; }
+.plan[class*="tema-"] .periodo.activo .periodo-punto { border-color: var(--acento); }
+.plan[class*="tema-"] .periodo.activo, .plan[class*="tema-"] .periodo.estrella.activo { border-color: var(--acento); box-shadow: 0 6px 18px color-mix(in srgb, var(--acento) 25%, transparent); }
+.plan[class*="tema-"] .periodo.estrella { border-color: var(--borde); }
+.plan[class*="tema-"] .periodo-cinta { background: var(--acento); color: var(--acento-texto); }
+.plan[class*="tema-"] .periodo .rebajado { color: var(--acento); }
+.plan[class*="tema-"] .btn-latido { background: var(--acento); color: var(--acento-texto); border-color: var(--acento); }
+.plan[class*="tema-"] .rasgos li.extra .rasgo-marca { background: var(--acento); color: var(--acento-texto); }
+.plan.tema-esencial .periodo .rebajado { color: #9a6f00; }

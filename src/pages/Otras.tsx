@@ -159,17 +159,19 @@ const VISTA: Record<'circulo' | 'esencial', { periodos: ('mensual' | 'trimestral
   },
 }
 
-const NIVEL = {
+type Camino = 'circulo' | 'esencial' | 'profesional'
+const NIVEL: Record<Camino, { nivel: number; nombre: string; para: string }> = {
   circulo: { nivel: 1, nombre: 'Círculo', para: 'Para conectar' },
   esencial: { nivel: 2, nombre: 'Esencial', para: 'Para aprender' },
-} as const
+  profesional: { nivel: 3, nombre: 'Profesional', para: 'Para formarte' },
+}
 
 export function Planes() {
   const { perfil } = useEstado()
   const { email, recargar } = useAcceso()
   const correo = email ?? perfil?.email ?? ''
   const [conStripe, setConStripe] = useState<{ plan: 'circulo' | 'esencial'; periodo: string; titulo: string } | null>(null)
-  const [camino, setCamino] = useState<'circulo' | 'esencial'>('circulo')
+  const [camino, setCamino] = useState<Camino>('circulo')
   const [periodos, setPeriodos] = useState<Record<string, string>>({ circulo: 'semestral', esencial: 'trimestral' })
   const regalo = useRegalo()
   const [verRegalo, setVerRegalo] = useState(false)
@@ -189,12 +191,14 @@ export function Planes() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const plan = PLANES.find((p) => p.id === camino)!
-  const vista = VISTA[camino]
+  const deVenta = camino === 'profesional' ? 'esencial' : camino
+  const plan = PLANES.find((p) => p.id === deVenta)!
+  const vista = VISTA[deVenta]
+  const aquelarre = PLANES.find((p) => p.id === 'aquelarre')!
   const oferta = Date.now() <= OFERTA.hasta
-  const precioDe = (x: { id: string; total: number }) => (camino === 'circulo' && oferta && OFERTA.precios[x.id as 'trimestral']) || x.total
+  const precioDe = (x: { id: string; total: number }) => (deVenta === 'circulo' && oferta && OFERTA.precios[x.id as 'trimestral']) || x.total
   const opciones = vista.periodos.map((id) => plan.periodos!.find((x) => x.id === id)!).filter(Boolean)
-  const elegido = opciones.find((x) => x.id === periodos[camino]) ?? opciones[0]
+  const elegido = opciones.find((x) => x.id === periodos[deVenta]) ?? opciones[0]
   const mensual = plan.periodos!.find((x) => x.id === 'mensual')!.total
   const semanas = (m: number) => (m * 52) / 12
   const usd = (n: number) => n.toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -231,19 +235,34 @@ export function Planes() {
 
       {/* Dos niveles */}
       <div className="caminos" role="tablist" aria-label="Elige tu camino">
-        {(['circulo', 'esencial'] as const).map((c) => (
-          <button key={c} role="tab" aria-selected={camino === c} className={'camino nivel-' + NIVEL[c].nivel + (camino === c ? ' activo' : '')} onClick={() => setCamino(c)}>
-            {c === 'esencial' && <span className="camino-cinta">Más completo</span>}
-            <span className="nivel-barras" aria-hidden="true"><i className="lleno" /><i className={NIVEL[c].nivel === 2 ? 'lleno' : ''} /></span>
+        {(['circulo', 'esencial', 'profesional'] as const).map((c) => (
+          <button key={c} role="tab" aria-selected={camino === c} className={'camino tema-' + c + (camino === c ? ' activo' : '')} onClick={() => setCamino(c)}>
+            {c === 'esencial' && <span className="camino-cinta">Recomendado</span>}
+            <span className="nivel-barras" aria-hidden="true">{[1, 2, 3].map((n) => <i key={n} className={n <= NIVEL[c].nivel ? 'lleno' : ''} />)}</span>
             <span className="camino-nivel">Nivel {NIVEL[c].nivel}</span>
             <strong>{NIVEL[c].nombre}</strong>
             <span className="small">{NIVEL[c].para}</span>
-            {c === 'esencial' && <span className="camino-incluye">+ Incluye el Círculo</span>}
+            {c === 'esencial' && <span className="camino-incluye">+ Círculo</span>}
+            {c === 'profesional' && <span className="camino-incluye">Con Alejandro</span>}
           </button>
         ))}
       </div>
 
-      <section className={'plan plan-' + camino} style={{ background: plan.color }}>
+      {camino === 'profesional' ? (
+        <section className="plan tema-profesional">
+          <h2 style={{ margin: 0 }}>Formación Profesional</h2>
+          <p style={{ margin: '4px 0 14px' }}>¿Quieres formarte como Tarotista Consciente profesional? Es la formación completa, acompañada por Alejandro.</p>
+          <p className="label" style={{ margin: '0 0 6px' }}>Qué incluye</p>
+          <ul className="rasgos">
+            {aquelarre.incluye.map((t) => (
+              <li key={t}><span className="rasgo-marca" aria-hidden="true">✓</span><span>{t}</span></li>
+            ))}
+          </ul>
+          <EnlaceExterno href={whatsapp} className="btn block btn-latido">Escríbenos por WhatsApp</EnlaceExterno>
+          <p className="confianza small">💬 Te contamos todo sin compromiso</p>
+        </section>
+      ) : (
+      <section className={'plan tema-' + camino}>
         <h2 style={{ margin: 0 }}>{plan.nombre}</h2>
         <p style={{ margin: '4px 0 14px' }}>{vista.promesa}</p>
 
@@ -258,7 +277,7 @@ export function Planes() {
                 role="radio"
                 aria-checked={x.id === elegido.id}
                 className={'periodo' + (x.id === elegido.id ? ' activo' : '') + (i === 0 ? ' estrella' : '')}
-                onClick={() => setPeriodos((s) => ({ ...s, [camino]: x.id }))}
+                onClick={() => setPeriodos((s) => ({ ...s, [deVenta]: x.id }))}
               >
                 {i === 0 && <span className="periodo-cinta">⭐ Recomendado{ahorro > 0 ? ` · ahorras ${ahorro} %` : ''}</span>}
                 <span className="periodo-punto" aria-hidden="true" />
@@ -308,18 +327,10 @@ export function Planes() {
           <p className="small muted" style={{ margin: '6px 0 0' }}>Se renueva {cada(elegido.meses)} por {total} USD. Cancelas cuando quieras.</p>
         </div>
 
-        <button className="btn block btn-latido" onClick={() => setConStripe({ plan: camino, periodo: elegido.id, titulo: plan.nombre })}>{vista.boton}</button>
+        <button className="btn block btn-latido" onClick={() => setConStripe({ plan: deVenta, periodo: elegido.id, titulo: plan.nombre })}>{vista.boton}</button>
         <p className="confianza small">🔒 Pago seguro · ✋ Cancelas en 2 toques · 💌 Aviso antes del cobro</p>
       </section>
-
-      {/* Formación profesional: directo a WhatsApp */}
-      <section className="card row" style={{ gap: 12 }}>
-        <span style={{ flex: 1 }}>
-          <strong>¿Quieres formarte como Tarotista Consciente profesional?</strong><br />
-          <span className="small muted">Formación completa con Alejandro. Escríbenos y te contamos.</span>
-        </span>
-        <EnlaceExterno href={whatsapp} className="btn small white">Escríbenos</EnlaceExterno>
-      </section>
+      )}
 
       <details className="card small condiciones">
         <summary><strong>Condiciones y preguntas</strong></summary>
