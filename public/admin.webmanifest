@@ -1,0 +1,17 @@
+{
+  "id": "/admin",
+  "name": "Taroti Admin",
+  "short_name": "Taroti Admin",
+  "description": "Panel de administrador de Taroti.",
+  "lang": "es",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f1fb",
+  "theme_color": "#3b2a6b",
+  "icons": [
+    { "src": "/icons/admin-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/admin-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

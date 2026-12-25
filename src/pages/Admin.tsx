@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Cabecera, toast } from '../components/Marco'
+import { toast } from '../components/Marco'
+import { EntrarConCorreo } from '../components/Acceso'
+import { useAcceso } from '../lib/acceso'
 import { activarAvisos } from '../lib/avisos'
 import { MUSICAS, Revisar, llamar } from './Esencial'
 
@@ -25,7 +27,29 @@ const NOMBRE_PLAN: Record<string, string> = { circulo: 'Círculo', familia: 'Fam
 const fecha = (d: string, hora = false) =>
   new Date(d).toLocaleString('es', { timeZone: 'Europe/Madrid', weekday: hora ? 'short' : undefined, day: 'numeric', month: 'short', ...(hora ? { hour: '2-digit', minute: '2-digit' } : {}) })
 
+// La app de admin se instala aparte, así que tiene su propia entrada (sin el recorrido de bienvenida)
 export function Admin() {
+  const { email } = useAcceso()
+  return (
+    <main className="app stack">
+      <header className="top">
+        <div>
+          <p className="muted small" style={{ fontWeight: 700 }}>Taroti Admin</p>
+          <h1>Panel de administrador</h1>
+        </div>
+        <img className="avatar" src="/icons/admin-192.png" alt="" />
+      </header>
+      {email ? <Panel /> : (
+        <section className="card stack">
+          <p className="small" style={{ margin: 0 }}>Entra con tu correo de administrador.</p>
+          <EntrarConCorreo alEntrar={() => {}} />
+        </section>
+      )}
+    </main>
+  )
+}
+
+function Panel() {
   const [pestana, setPestana] = useState<Pestana>('Resumen')
   const [r, setR] = useState<Resumen | null>(null)
   const [error, setError] = useState('')
@@ -54,8 +78,7 @@ export function Admin() {
   }
 
   return (
-    <main className="app stack">
-      <Cabecera titulo="Panel de administrador" sub="Solo lo ves tú, Alejandro" />
+    <>
       {error && <p>{error}</p>}
       {!r && !error && <p className="muted">Cargando…</p>}
       {r && (
@@ -133,7 +156,7 @@ export function Admin() {
           {pestana === 'Personas' && <Personas />}
         </>
       )}
-    </main>
+    </>
   )
 }
 

@@ -26,7 +26,7 @@ function Rutas() {
   const loc = useLocation()
   // Cada pantalla nueva empieza arriba (antes Planes se abría a media página, en el Aquelarre)
   useEffect(() => { window.scrollTo(0, 0) }, [loc.pathname])
-  const sinNav = ['/bienvenida', '/respira', '/privacidad', '/terminos', '/devoluciones', '/cookies', '/creditos'].includes(loc.pathname)
+  const sinNav = loc.pathname.startsWith('/admin') || ['/bienvenida', '/respira', '/privacidad', '/terminos', '/devoluciones', '/cookies', '/creditos'].includes(loc.pathname)
   return (
     <>
       <Routes>
@@ -46,7 +46,7 @@ function Rutas() {
         <Route path="/circulo" element={<ConCuenta><Circulo /></ConCuenta>} />
         <Route path="/esencial" element={<ConCuenta><Esencial /></ConCuenta>} />
         <Route path="/revisar" element={<ConCuenta><Revisar /></ConCuenta>} />
-        <Route path="/admin" element={<ConCuenta><Admin /></ConCuenta>} />
+        <Route path="/admin" element={<Admin />} />
         <Route path="/arcano" element={<ConCuenta><Arcano /></ConCuenta>} />
         <Route path="/respira" element={<ConCuenta><Respira /></ConCuenta>} />
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -56,6 +56,17 @@ function Rutas() {
       <AvisoCookies />
     </>
   )
+}
+
+// App de administrador: en /admin la página se presenta como otra app («Taroti Admin»),
+// con su propio icono, para instalarla aparte en la pantalla de inicio.
+if (location.pathname.startsWith('/admin')) {
+  const poner = (sel: string, attr: string, valor: string) => document.querySelector(sel)?.setAttribute(attr, valor)
+  poner('link[rel="manifest"]', 'href', '/admin.webmanifest')
+  poner('link[rel="apple-touch-icon"]', 'href', '/icons/admin-180.png')
+  poner('meta[name="apple-mobile-web-app-title"]', 'content', 'Taroti Admin')
+  poner('meta[name="theme-color"]', 'content', '#3b2a6b')
+  document.title = 'Taroti Admin'
 }
 
 // Borra la caché vieja de cartas (antes eran escaneos censurados)
