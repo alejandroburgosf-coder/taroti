@@ -190,20 +190,23 @@ function tramasLimpias(b: Uint8Array): Uint8Array {
 const SILENCIO = tramasLimpias(Uint8Array.from(atob(SILENCIO_1S_B64), (c) => c.charCodeAt(0)))
 
 // Ajustes de la voz. Las muestras del panel (pestaña Voz) prueban otras opciones para elegir la que suena más a Alejandro.
-type AjustesVoz = { model_id: string; language_code?: string; voice_settings: Record<string, number | boolean> }
+type AjustesVoz = { model_id: string; language_code?: string; voice_settings: Record<string, number | boolean>; voz?: string }
+// Clon profesional (35 min de sus meditaciones y su VSL), creado el 25-dic. Entrena unas horas.
+const VOZ_PRO = 'WqTVUa0RwKkPZFAggnRq'
 // Modelo C (Turbo 2.5 con el idioma fijado en español): el que eligió Alejandro el 25-dic, sin el acento argentino.
 const C = (stability: number, style: number): AjustesVoz => ({ model_id: 'eleven_turbo_v2_5', language_code: 'es', voice_settings: { stability, similarity_boost: 0.95, style, use_speaker_boost: true, speed: 0.88 } })
 const VOZ: AjustesVoz = C(0.45, 0.3)
 // Más expresión = menos estabilidad y más estilo
 const MUESTRAS: Record<string, AjustesVoz> = {
   c1: C(0.45, 0.3),
-  c2: C(0.35, 0.5),
-  c3: C(0.25, 0.7),
+  p1: { voz: VOZ_PRO, model_id: 'eleven_multilingual_v2', voice_settings: { stability: 0.5, similarity_boost: 0.9, style: 0.3, use_speaker_boost: true, speed: 0.9 } },
+  p2: { voz: VOZ_PRO, model_id: 'eleven_multilingual_v2', voice_settings: { stability: 0.35, similarity_boost: 0.9, style: 0.5, use_speaker_boost: true, speed: 0.9 } },
+  p3: { voz: VOZ_PRO, ...C(0.4, 0.4) },
 }
 const TEXTO_MUESTRA = 'Hola. Te voy a invitar a que cierres los ojos, de a poquito. <break time="1s" /> Imagina una estrella que brilla sobre ti, como una llave de luz. <break time="1s" /> Y ahora, desde lo más profundo de tu ser, dile a esa herida: «Ahora te veo, tal cual eres. Ya no te dejaré sola». <break time="2s" /> Siente cómo llega una lluvia suave, y todo se calma. <break time="1s" /> Estás aquí, en la vida. Gracias, gracias, gracias.'
 
-async function grabar(texto: string, antes: string, despues: string, ajustes: AjustesVoz = VOZ): Promise<Uint8Array> {
-  const voz = Deno.env.get('ELEVENLABS_VOICE_ID')
+async function grabar(texto: string, antes: string, despues: string, { voz: vozElegida, ...ajustes }: AjustesVoz = VOZ): Promise<Uint8Array> {
+  const voz = vozElegida ?? Deno.env.get('ELEVENLABS_VOICE_ID')
   const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voz}?output_format=mp3_44100_128`, {
     method: 'POST',
     headers: { 'xi-api-key': Deno.env.get('ELEVENLABS_API_KEY') ?? '', 'content-type': 'application/json', accept: 'audio/mpeg' },
@@ -474,8 +477,13 @@ Deno.serve(async (req) => {
       for (const [k, aj] of Object.entries(MUESTRAS)) {
         const ruta = `_muestras/voz-${k}.mp3`
         if (body.crear) {
-          const audio = await grabar(TEXTO_MUESTRA, '', '', aj)
-          await sb.storage.from('meditaciones').upload(ruta, tramasLimpias(audio), { contentType: 'audio/mpeg', upsert: true })
+          try {
+            const audio = await grabar(TEXTO_MUESTRA, '', '', aj)
+            await sb.storage.from('meditaciones').upload(ruta, tramasLimpias(audio), { contentType: 'audio/mpeg', upsert: true })
+          } catch (e) {
+            console.error('muestra', k, e) // el clon profesional aún se está entrenando
+            await sb.storage.from('meditaciones').remove([ruta])
+          }
         }
         salida[k] = (await sb.storage.from('meditaciones').createSignedUrl(ruta, 60 * 60 * 6)).data?.signedUrl ?? null
       }

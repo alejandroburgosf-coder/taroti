@@ -198,9 +198,10 @@ function Personas() {
 }
 
 const OPCIONES_VOZ: Record<string, string> = {
-  c1: 'C1 · Modelo C con algo más de entonación (la que suena ahora en las meditaciones)',
-  c2: 'C2 · Más expresiva',
-  c3: 'C3 · Muy expresiva, con más dramatismo',
+  c1: 'Actual · Clon rápido, modelo C (la que suena hoy en las meditaciones)',
+  p1: 'P1 · Clon profesional, natural',
+  p2: 'P2 · Clon profesional, más expresivo',
+  p3: 'P3 · Clon profesional con el modelo C',
 }
 
 function Voz() {
@@ -218,7 +219,7 @@ function Voz() {
   }, [])
   return (
     <section className="stack" style={{ gap: 10 }}>
-      <p className="small muted" style={{ margin: 0 }}>La misma frase con tres niveles de expresión de tu voz (modelo C). Escúchalas con auriculares y dime cuál transmite mejor tu intención.</p>
+      <p className="small muted" style={{ margin: 0 }}>La misma frase con tu voz actual y con tu clon profesional. Las P solo salen cuando ElevenLabs termine de entrenar el clon (unas horas). Escúchalas con auriculares y dime cuál suena más a ti.</p>
       <button className="btn block" onClick={() => pedir(true)} disabled={creando}>{creando ? 'Creando las muestras… (unos 30 segundos)' : '🎙️ Crear las muestras de nuevo'}</button>
       {Object.entries(OPCIONES_VOZ).map(([k, t]) => (
         <div key={k} className="card stack" style={{ gap: 6 }}>
