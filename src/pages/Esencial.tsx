@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Cabecera, toast } from '../components/Marco'
 import { supabase, useAcceso } from '../lib/acceso'
-import { CARTAS } from '../data/cartas'
 
 // Plan Esencial: lecciones de la Formación Esencial (se abren día a día), directos de los lunes
 // y la meditación personalizada de cada trimestre.
@@ -198,7 +197,7 @@ function VerLeccion({ leccion, cerrar }: { leccion: Leccion; cerrar: () => void 
 const SENTIR = ['Calma', 'Confianza', 'Amor propio', 'Claridad', 'Fuerza', 'Abundancia', 'Paz con mi pasado']
 
 function FormularioMeditacion({ cerrar, alEnviar }: { cerrar: () => void; alEnviar: () => void }) {
-  const [r, setR] = useState({ nombre: '', genero: '', vive: '', sanar: '', sentir: '', carta: '', momento: '' })
+  const [r, setR] = useState({ nombre: '', genero: '', vive: '', sanar: '', sentir: '', momento: '' })
   const [acepto, setAcepto] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
@@ -255,12 +254,6 @@ function FormularioMeditacion({ cerrar, alEnviar }: { cerrar: () => void; alEnvi
           </div>
         </fieldset>
 
-        <label className="campo">¿Hay una carta del Tarot que sientas cerca ahora? (opcional)
-          <select value={r.carta} onChange={poner('carta')}>
-            <option value="">No lo sé, que la elija Alejandro</option>
-            {CARTAS.slice(0, 22).map((c) => <option key={c.nombre} value={c.nombre}>{c.nombre}</option>)}
-          </select>
-        </label>
 
         <fieldset className="campo">
           <legend>¿Cuándo la escucharás? (opcional)</legend>
@@ -361,7 +354,7 @@ export function Revisar() {
                 <p><strong>Vive:</strong> {m.respuestas.vive}</p>
                 <p><strong>Quiere sanar:</strong> {m.respuestas.sanar}</p>
                 <p><strong>Quiere sentir:</strong> {m.respuestas.sentir}</p>
-                <p><strong>Carta:</strong> {m.respuestas.carta || 'la elige Alejandro'} · <strong>Cuándo:</strong> {m.respuestas.momento || '—'}</p>
+                <p><strong>Cuándo:</strong> {m.respuestas.momento || '—'}</p>
               </div>
               {m.guion && <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={14} style={{ width: '100%', font: 'inherit', fontSize: 14 }} />}
               {m.guion && texto !== m.guion && <button className="btn white block" onClick={() => accion('retocar', m.id, { guion: texto })}>Guardar mi texto y volver a grabar la voz</button>}
