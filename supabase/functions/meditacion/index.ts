@@ -368,6 +368,27 @@ Deno.serve(async (req) => {
     return responder({ ok: true, avisos: n })
   }
 
+  // Temporal (25-dic): ¿ya terminó de entrenar el clon profesional? Si sí, crea las muestras y avisa a Alejandro.
+  if (accion === 'voz-pro') {
+    const ya = await sb.storage.from('meditaciones').createSignedUrl('_muestras/voz-p1.mp3', 60)
+    if (ya.data?.signedUrl) return responder({ listo: true })
+    try {
+      await grabar('Hola.', '', '', MUESTRAS.p1)
+    } catch {
+      return responder({ listo: false })
+    }
+    for (const [k, aj] of Object.entries(MUESTRAS)) {
+      try {
+        const audio = await grabar(TEXTO_MUESTRA, '', '', aj)
+        await sb.storage.from('meditaciones').upload(`_muestras/voz-${k}.mp3`, tramasLimpias(audio), { contentType: 'audio/mpeg', upsert: true })
+      } catch (e) {
+        console.error('muestra', k, e)
+      }
+    }
+    await avisarPush(ADMINS, { titulo: '🎙️ Tu voz profesional está lista', texto: 'Escucha las muestras en la pestaña Voz y elige la que suena más a ti.', url: '/admin' })
+    return responder({ listo: true, creadas: true })
+  }
+
   // El motor solo lo llama el propio servidor
   if (accion === 'paso') {
     if (!SERVICIO || token !== SERVICIO) return responder({ error: 'no' }, 401)
