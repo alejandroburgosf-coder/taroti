@@ -188,17 +188,26 @@ function tramasLimpias(b: Uint8Array): Uint8Array {
 }
 const SILENCIO = tramasLimpias(Uint8Array.from(atob(SILENCIO_1S_B64), (c) => c.charCodeAt(0)))
 
-async function grabar(texto: string, antes: string, despues: string): Promise<Uint8Array> {
+// Ajustes de la voz. Las muestras del panel (pestaña Voz) prueban otras opciones para elegir la que suena más a Alejandro.
+type AjustesVoz = { model_id: string; language_code?: string; voice_settings: Record<string, number | boolean> }
+const VOZ: AjustesVoz = { model_id: 'eleven_multilingual_v2', voice_settings: { stability: 0.55, similarity_boost: 0.85, style: 0.15, use_speaker_boost: true, speed: 0.88 } }
+const MUESTRAS: Record<string, AjustesVoz> = {
+  a: VOZ,
+  b: { model_id: 'eleven_multilingual_v2', voice_settings: { stability: 0.8, similarity_boost: 0.95, style: 0, use_speaker_boost: true, speed: 0.88 } },
+  c: { model_id: 'eleven_turbo_v2_5', language_code: 'es', voice_settings: { stability: 0.65, similarity_boost: 0.95, style: 0, use_speaker_boost: true, speed: 0.88 } },
+}
+const TEXTO_MUESTRA = 'Hola. Te voy a invitar a que cierres los ojos, de a poquito. Imagina una estrella que brilla sobre ti, como una llave de luz. <break time="1s" /> Yo estoy aquí contigo. Llega una lluvia suave, y todo se calma. Ahora te veo, tal cual eres. Gracias, gracias, gracias.'
+
+async function grabar(texto: string, antes: string, despues: string, ajustes: AjustesVoz = VOZ): Promise<Uint8Array> {
   const voz = Deno.env.get('ELEVENLABS_VOICE_ID')
   const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voz}?output_format=mp3_44100_128`, {
     method: 'POST',
     headers: { 'xi-api-key': Deno.env.get('ELEVENLABS_API_KEY') ?? '', 'content-type': 'application/json', accept: 'audio/mpeg' },
     body: JSON.stringify({
       text: texto,
-      model_id: 'eleven_multilingual_v2',
+      ...ajustes,
       previous_text: antes.slice(-600) || undefined,
       next_text: despues.slice(0, 600) || undefined,
-      voice_settings: { stability: 0.55, similarity_boost: 0.85, style: 0.15, use_speaker_boost: true, speed: 0.88 },
     }),
   })
   if (!r.ok) throw new Error(`ElevenLabs ${r.status}: ${(await r.text()).slice(0, 300)}`)
@@ -454,6 +463,19 @@ Deno.serve(async (req) => {
         avisos: avisos ?? 0,
         musica,
       })
+    }
+
+    if (accion === 'muestras-voz') {
+      const salida: Record<string, string | null> = {}
+      for (const [k, aj] of Object.entries(MUESTRAS)) {
+        const ruta = `_muestras/voz-${k}.mp3`
+        if (body.crear) {
+          const audio = await grabar(TEXTO_MUESTRA, '', '', aj)
+          await sb.storage.from('meditaciones').upload(ruta, tramasLimpias(audio), { contentType: 'audio/mpeg', upsert: true })
+        }
+        salida[k] = (await sb.storage.from('meditaciones').createSignedUrl(ruta, 60 * 60 * 6)).data?.signedUrl ?? null
+      }
+      return responder({ muestras: salida })
     }
 
     if (accion === 'persona') {

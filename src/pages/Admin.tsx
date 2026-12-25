@@ -22,7 +22,7 @@ type Persona = {
   avisos: boolean
 }
 
-const PESTANAS = ['Resumen', 'Meditaciones', 'Música', 'Directos', 'Personas'] as const
+const PESTANAS = ['Resumen', 'Meditaciones', 'Música', 'Voz', 'Directos', 'Personas'] as const
 type Pestana = (typeof PESTANAS)[number]
 const NOMBRE_PLAN: Record<string, string> = { circulo: 'Círculo', familia: 'Familia', esencial: 'Esencial', aquelarre: 'Aquelarre' }
 const fecha = (d: string, hora = false) =>
@@ -157,6 +157,7 @@ function Panel() {
             </section>
           )}
 
+          {pestana === 'Voz' && <Voz />}
           {pestana === 'Personas' && <Personas />}
         </>
       )}
@@ -190,6 +191,39 @@ function Personas() {
           <span className="small muted">
             Meditaciones: {p.meditaciones.length ? p.meditaciones.map((m) => `${fecha(m.creado)} (${m.estado})`).join(' · ') : 'ninguna'} · Avisos: {p.avisos ? 'sí' : 'no'}
           </span>
+        </div>
+      ))}
+    </section>
+  )
+}
+
+const OPCIONES_VOZ: Record<string, string> = {
+  a: 'A · La de ahora (multilingüe, estabilidad media)',
+  b: 'B · Más estable y más parecida a tu clon',
+  c: 'C · Modelo Turbo con el idioma fijado en español',
+}
+
+function Voz() {
+  const [m, setM] = useState<Record<string, string | null> | null>(null)
+  const [creando, setCreando] = useState(false)
+  const pedir = async (crear: boolean) => {
+    setCreando(crear)
+    const x = await llamar<{ muestras: Record<string, string | null> }>('muestras-voz', { crear })
+    setCreando(false)
+    if (x.error) return toast(x.error)
+    setM(x.muestras)
+  }
+  useEffect(() => {
+    pedir(false)
+  }, [])
+  return (
+    <section className="stack" style={{ gap: 10 }}>
+      <p className="small muted" style={{ margin: 0 }}>La misma frase con tres ajustes de tu voz clonada. Escúchalas con auriculares y dime cuál suena más a ti (fíjate en «estrella», «llave» y «lluvia»).</p>
+      <button className="btn block" onClick={() => pedir(true)} disabled={creando}>{creando ? 'Creando las muestras… (unos 30 segundos)' : '🎙️ Crear las muestras de nuevo'}</button>
+      {Object.entries(OPCIONES_VOZ).map(([k, t]) => (
+        <div key={k} className="card stack" style={{ gap: 6 }}>
+          <strong className="small">{t}</strong>
+          {m?.[k] ? <audio controls preload="none" src={m[k]!} style={{ width: '100%' }} /> : <span className="small muted">Todavía no está creada.</span>}
         </div>
       ))}
     </section>

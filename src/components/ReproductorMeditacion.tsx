@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 // El iPhone no deja cambiar el volumen de una pista desde la web, así que la música
 // viene en dos archivos: normal y suave (…-suave.mp3). «Sin música» la apaga.
 type Nivel = 'normal' | 'suave' | 'sin'
-const ADELANTO = 3 // la música empieza 3 segundos antes que la voz
+const ADELANTO = 0 // música y voz van a la par
 
 const suave = (url: string) => url.replace(/\.mp3(\?|$)/, '-suave.mp3$1')
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
@@ -34,15 +34,15 @@ export function ReproductorMeditacion({ voz, musica }: { voz: string; musica: st
   useEffect(() => () => window.clearTimeout(espera.current), [])
 
   const play = () => {
+    // En el iPhone las dos pistas tienen que arrancar dentro del mismo toque
     const v = vozRef.current!
     const m = musRef.current
     setSonando(true)
+    v.play().catch(() => setSonando(false))
     if (m && srcMusica) {
-      m.currentTime = Math.min(v.currentTime + (v.currentTime === 0 ? 0 : ADELANTO), 1190)
+      m.currentTime = Math.min(v.currentTime, 1190)
       m.play().catch(() => {})
     }
-    if (v.currentTime === 0 && m && srcMusica) espera.current = window.setTimeout(() => v.play().catch(() => {}), ADELANTO * 1000)
-    else v.play().catch(() => {})
   }
   const pausa = () => {
     window.clearTimeout(espera.current)
