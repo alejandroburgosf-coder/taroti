@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { toast } from '../components/Marco'
 import { EntrarConCorreo } from '../components/Acceso'
 import { useAcceso } from '../lib/acceso'
@@ -50,13 +51,16 @@ export function Admin() {
 }
 
 function Panel() {
+  const nav = useNavigate()
   const [pestana, setPestana] = useState<Pestana>('Resumen')
   const [r, setR] = useState<Resumen | null>(null)
   const [error, setError] = useState('')
 
   const cargar = useCallback(async () => {
     const x = await llamar<Resumen>('admin')
-    if (x.error) return setError(x.error === 'acción' ? 'Este panel es solo para Alejandro.' : x.error)
+    // Quien no es administrador sigue a la app normal, sin mensajes
+    if (x.error === 'acción') return nav('/', { replace: true })
+    if (x.error) return setError(x.error)
     setR(x)
   }, [])
   useEffect(() => {
