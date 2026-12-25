@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Cabecera, toast } from '../components/Marco'
 import { supabase, useAcceso } from '../lib/acceso'
 import { ReproductorMeditacion } from '../components/ReproductorMeditacion'
+import { activarAvisos, esIphoneSinInstalar } from '../lib/avisos'
 
 // Plan Esencial: lecciones de la Formación Esencial (se abren día a día), directos de los lunes
 // y la meditación personalizada de cada trimestre.
@@ -13,7 +14,7 @@ type Leccion = { id: string; datos: { titulo: string; vimeo: string; dia: number
 
 const TOTAL_LECCIONES = 21
 
-async function llamar<T>(accion: string, datos: Record<string, unknown> = {}): Promise<T & { error?: string }> {
+export async function llamar<T>(accion: string, datos: Record<string, unknown> = {}): Promise<T & { error?: string }> {
   if (!supabase) return { error: 'Muy pronto disponible.' } as T & { error?: string }
   const { data, error } = await supabase.functions.invoke('meditacion', { body: { accion, ...datos } })
   if (error) {
@@ -94,8 +95,8 @@ export default function Esencial() {
       ) : (
         <>
           {estado.admin && (
-            <Link to="/revisar" className="card row" style={{ textDecoration: 'none', color: 'inherit', background: 'var(--butter)', border: 'none' }}>
-              <span style={{ flex: 1 }}><strong>🎙️ Revisar meditaciones</strong><br /><span className="small muted">Solo lo ves tú, Alejandro</span></span>
+            <Link to="/admin" className="card row" style={{ textDecoration: 'none', color: 'inherit', background: 'var(--butter)', border: 'none' }}>
+              <span style={{ flex: 1 }}><strong>🛠️ Panel de administrador</strong><br /><span className="small muted">Solo lo ves tú, Alejandro</span></span>
               <span aria-hidden="true">›</span>
             </Link>
           )}
@@ -208,10 +209,12 @@ function FormularioMeditacion({ cerrar, alEnviar }: { cerrar: () => void; alEnvi
   const enviar = async () => {
     setEnviando(true)
     setError('')
+    // Primero el permiso de avisos (el navegador solo lo deja pedir justo tras un toque)
+    const avisos = await activarAvisos()
     const x = await llamar<{ ok?: boolean }>('enviar', { respuestas: r })
     setEnviando(false)
     if (x.error) return setError(x.error)
-    toast('💜 Recibido. Tu meditación estará lista en 24 a 48 horas.')
+    toast(avisos === 'si' ? '💜 Recibido. Te avisamos aquí cuando tu meditación esté lista.' : '💜 Recibido. Tu meditación estará lista en 24 a 48 horas.')
     alEnviar()
   }
 
@@ -272,7 +275,8 @@ function FormularioMeditacion({ cerrar, alEnviar }: { cerrar: () => void; alEnvi
 
         {error && <p className="small" style={{ color: '#b8471b' }}>{error}</p>}
         <button className="btn block" disabled={!listo || enviando} onClick={enviar}>{enviando ? 'Enviando…' : '💜 Enviar a Alejandro'}</button>
-        <p className="small muted center">Estará lista en tu app entre 24 y 48 horas.</p>
+        <p className="small muted center">Estará lista en tu app entre 24 y 48 horas. Te pediremos permiso para avisarte aquí cuando esté.</p>
+        {esIphoneSinInstalar() && <p className="small center" style={{ margin: 0 }}>📲 En iPhone, el aviso solo llega si instalas Taroti en tu pantalla de inicio (Compartir → «Añadir a pantalla de inicio»).</p>}
       </div>
     </div>
   )
@@ -296,7 +300,7 @@ type MedAdmin = {
   musicaUrl: string | null
 }
 
-const MUSICAS: Record<string, string> = {
+export const MUSICAS: Record<string, string> = {
   amor: '💗 Amor (528 Hz · theta 6 Hz)',
   perdon: '🕊️ Perdón (396 Hz · theta 5 Hz)',
   herida: '🩹 Sanar una herida (417 Hz · theta 4,5 Hz)',
@@ -315,7 +319,7 @@ const ESTADOS: Record<string, string> = {
   error: '⚠️ Falló',
 }
 
-export function Revisar() {
+export function Revisar({ dentro = false }: { dentro?: boolean }) {
   const [lista, setLista] = useState<MedAdmin[] | null>(null)
   const [error, setError] = useState('')
   const [abierta, setAbierta] = useState<string | null>(null)
@@ -341,9 +345,10 @@ export function Revisar() {
     cargar()
   }
 
+  const Caja = dentro ? 'div' : 'main'
   return (
-    <main className="app stack">
-      <Cabecera titulo="Revisar meditaciones" sub="Solo Alejandro" />
+    <Caja className={dentro ? 'stack' : 'app stack'}>
+      {!dentro && <Cabecera titulo="Revisar meditaciones" sub="Solo Alejandro" />}
       {error && <p>{error}</p>}
       {!lista && !error && <p className="muted">Cargando…</p>}
       {lista?.length === 0 && <p className="muted">Todavía no hay meditaciones pedidas.</p>}
@@ -387,6 +392,6 @@ export function Revisar() {
           {m.estado === 'revision' && !m.aprobada && <button className="btn block" onClick={() => accion('aprobar', m.id)}>✅ Aprobar</button>}
         </section>
       ))}
-    </main>
+    </Caja>
   )
 }

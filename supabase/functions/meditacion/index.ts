@@ -4,10 +4,11 @@
 // Si Alejandro no la toca, se abre sola a las 48 horas. Nunca antes de 24 horas.
 //
 // Secretos: ANTHROPIC_API_KEY, ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID, ADMIN_EMAILS (correos separados por comas).
-// Opcional: GHL_WEBHOOK (avisos). Los enlaces de Meet de los directos están en la tabla «directos».
+// Notificaciones: VAPID_PUBLIC, VAPID_PRIVATE (ver _shared/push.ts). Opcional: GHL_WEBHOOK (avisos). Los enlaces de Meet de los directos están en la tabla «directos».
 import Anthropic from 'npm:@anthropic-ai/sdk@1.25.0'
 import { avisarGHL, sb, stripe } from '../_shared/stripe.ts'
 import { SILENCIO_1S_B64 } from '../_shared/silencio.ts'
+import { avisarPush } from '../_shared/push.ts'
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void }
 
@@ -32,6 +33,7 @@ type Fila = {
   aprobada: string | null
   publicar_en: string | null
   musica: string | null
+  avisada: string | null
   creado: string
   actualizado: string
 }
@@ -272,6 +274,7 @@ async function paso(id: string) {
     const publicar = new Date(Date.parse(f.creado) + H48).toISOString()
     await sb.from('meditaciones').update({ estado: 'revision', audio: ruta, publicar_en: publicar, actualizado: new Date().toISOString() }).eq('id', id)
     await avisarGHL({ evento: 'meditacion_para_revisar', email: f.email, nombre: f.respuestas.nombre, aviso: f.error ?? '', sale_sola: publicar })
+    await avisarPush(ADMINS, { titulo: '🎙️ Meditación para revisar', texto: `${f.respuestas.nombre} ya tiene su meditación. ${f.error ? 'Ojo: ' + f.error : 'Escúchala y apruébala.'}`, url: '/admin' })
   } catch (e) {
     console.error('meditacion paso', id, e)
     const intentos = f.intentos + 1
@@ -336,6 +339,19 @@ Deno.serve(async (req) => {
   const accion = String(body.accion ?? '')
   const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '')
 
+  // Cada 10 minutos (pg_cron): avisa a quien ya tiene su meditación lista. Solo manda avisos pendientes.
+  if (accion === 'tick') {
+    const { data } = await sb.from('meditaciones').select('*').eq('estado', 'revision').is('avisada', null).lte('publicar_en', new Date().toISOString()).limit(50)
+    let n = 0
+    for (const f of (data ?? []) as Fila[]) {
+      if (!visible(f)) continue
+      await sb.from('meditaciones').update({ avisada: new Date().toISOString() }).eq('id', f.id)
+      n += await avisarPush([f.email], { titulo: `Tu meditación está lista, ${f.respuestas?.nombre ?? ''} 🌙`, texto: 'Ábrela cuando tengas un momento tranquilo. Ponte auriculares.', url: '/esencial' })
+      await avisarGHL({ evento: 'meditacion_lista', email: f.email, nombre: f.respuestas?.nombre })
+    }
+    return responder({ ok: true, avisos: n })
+  }
+
   // El motor solo lo llama el propio servidor
   if (accion === 'paso') {
     if (!SERVICIO || token !== SERVICIO) return responder({ error: 'no' }, 401)
@@ -348,6 +364,14 @@ Deno.serve(async (req) => {
   if (!email) return responder({ error: 'Entra con tu correo para continuar.' }, 401)
 
   try {
+    if (accion === 'suscribir') {
+      const sub = body.sub ?? {}
+      const endpoint = String(sub.endpoint ?? '')
+      if (!/^https:\/\//.test(endpoint) || !sub.keys?.p256dh || !sub.keys?.auth) return responder({ error: 'Suscripción no válida.' }, 400)
+      await sb.from('avisos_push').upsert({ endpoint, email, p256dh: String(sub.keys.p256dh), auth: String(sub.keys.auth) })
+      return responder({ ok: true })
+    }
+
     if (accion === 'estado') {
       const es = await miEsencial(email)
       const periodo = es?.trimestral ? es.periodo : null
@@ -395,11 +419,59 @@ Deno.serve(async (req) => {
       }
       empujar(data.id)
       await avisarGHL({ evento: 'meditacion_pedida', email, nombre: respuestas.nombre })
+      await avisarPush([email], { titulo: `Recibimos tu formulario, ${respuestas.nombre} ✨`, texto: 'Tu meditación ya se está creando para ti. Te aviso aquí cuando esté lista.', url: '/esencial' })
       return responder({ ok: true })
     }
 
     // ── Panel de Alejandro ──
     if (!ADMINS.includes(email)) return responder({ error: 'acción' }, 400)
+
+    if (accion === 'admin') {
+      const ahora = new Date().toISOString()
+      const [{ data: accesos }, { data: meds }, { data: directos }, { count: avisos }] = await Promise.all([
+        sb.from('accesos').select('email, plan, estado, hasta, actualizado').gt('hasta', ahora).neq('estado', 'revocado'),
+        sb.from('meditaciones').select('id, estado, aprobada, publicar_en, audio, creado'),
+        sb.from('directos').select('empieza, enlace').gte('empieza', new Date(Date.now() - 90 * 6e4).toISOString()).order('empieza').limit(20),
+        sb.from('avisos_push').select('endpoint', { count: 'exact', head: true }),
+      ])
+      const planes: Record<string, number> = {}
+      for (const a of accesos ?? []) planes[a.plan] = (planes[a.plan] ?? 0) + 1
+      const semana = Date.now() - 7 * 864e5
+      const filas = (meds ?? []) as Fila[]
+      const musica = await Promise.all(
+        MUSICAS.map(async (k) => ({ clave: k, url: (await sb.storage.from('musica').createSignedUrl(`final/${k}.mp3`, 60 * 60 * 6)).data?.signedUrl ?? null })),
+      )
+      return responder({
+        planes,
+        nuevos7: (accesos ?? []).filter((a) => Date.parse(a.actualizado) > semana).length,
+        meditaciones: {
+          porRevisar: filas.filter((f) => f.estado === 'revision' && !f.aprobada && !visible(f)).length,
+          creandose: filas.filter((f) => ['pendiente', 'guion', 'voz'].includes(f.estado)).length,
+          errores: filas.filter((f) => f.estado === 'error').length,
+          entregadas: filas.filter((f) => visible(f)).length,
+        },
+        directos: directos ?? [],
+        avisos: avisos ?? 0,
+        musica,
+      })
+    }
+
+    if (accion === 'persona') {
+      const quien = String(body.email ?? '').trim().toLowerCase()
+      if (quien.length < 3) return responder({ personas: [] })
+      const { data: accesos } = await sb.from('accesos').select('email, plan, estado, hasta').ilike('email', `%${quien}%`).order('email').limit(30)
+      const correos = [...new Set((accesos ?? []).map((a) => a.email))]
+      const { data: meds } = correos.length ? await sb.from('meditaciones').select('email, estado, creado, publicar_en, aprobada, audio').in('email', correos) : { data: [] }
+      const { data: subs } = correos.length ? await sb.from('avisos_push').select('email').in('email', correos) : { data: [] }
+      return responder({
+        personas: correos.map((c) => ({
+          email: c,
+          planes: (accesos ?? []).filter((a) => a.email === c).map((a) => ({ plan: a.plan, estado: a.estado, hasta: a.hasta })),
+          meditaciones: ((meds ?? []) as Fila[]).filter((m) => m.email === c).map((m) => ({ creado: m.creado, estado: visible(m) ? 'entregada' : m.estado })),
+          avisos: (subs ?? []).some((x) => x.email === c),
+        })),
+      })
+    }
 
     if (accion === 'revisar') {
       const { data } = await sb.from('meditaciones').select('*').order('creado', { ascending: false }).limit(60)
