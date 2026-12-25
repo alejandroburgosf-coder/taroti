@@ -199,10 +199,10 @@ function Personas() {
 
 const OPCIONES_VOZ: Record<string, string> = {
   c1: 'Actual · Clon rápido, modelo C (la que suena hoy en las meditaciones)',
-  p1: 'P1 · Clon profesional (la de mejor calidad, base)',
-  p2: 'P2 · P1 pegada a tu voz real (más fiel a tus grabaciones)',
-  p3: 'P3 · P1 leyendo la «ll» como en Chile (estreya, yave)',
-  p4: 'P4 · Modelo nuevo v3 con acento chileno pedido',
+  p3: 'P3 · La que más suena a ti (referencia)',
+  q1: 'Q1 · P3 con menos copia del ruido de las grabaciones',
+  q2: 'Q2 · P3 en audio de alta calidad (192 kbps)',
+  q3: 'Q3 · P3 alta calidad, más limpia y estable',
 }
 
 function Voz() {

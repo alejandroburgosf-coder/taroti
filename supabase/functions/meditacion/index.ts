@@ -190,7 +190,7 @@ function tramasLimpias(b: Uint8Array): Uint8Array {
 const SILENCIO = tramasLimpias(Uint8Array.from(atob(SILENCIO_1S_B64), (c) => c.charCodeAt(0)))
 
 // Ajustes de la voz. Las muestras del panel (pestaña Voz) prueban otras opciones para elegir la que suena más a Alejandro.
-type AjustesVoz = { model_id: string; language_code?: string; voice_settings: Record<string, number | boolean>; voz?: string; texto?: 'chileno' | 'v3' }
+type AjustesVoz = { model_id: string; language_code?: string; voice_settings: Record<string, number | boolean>; voz?: string; texto?: 'chileno' | 'v3'; formato?: string }
 // Clon profesional (35 min de sus meditaciones y su VSL), creado el 25-dic. Entrena unas horas.
 const VOZ_PRO = 'WqTVUa0RwKkPZFAggnRq'
 // Modelo C (Turbo 2.5 con el idioma fijado en español): el que eligió Alejandro el 25-dic, sin el acento argentino.
@@ -199,11 +199,11 @@ const VOZ: AjustesVoz = C(0.45, 0.3)
 // Más expresión = menos estabilidad y más estilo
 const MUESTRAS: Record<string, AjustesVoz> = {
   c1: C(0.45, 0.3),
-  // Todas parten de P1 (la de mejor calidad) y buscan quitarle el acento argentino
-  p1: { voz: VOZ_PRO, model_id: 'eleven_multilingual_v2', voice_settings: { stability: 0.5, similarity_boost: 0.75, style: 0, use_speaker_boost: true, speed: 1 } },
-  p2: { voz: VOZ_PRO, model_id: 'eleven_multilingual_v2', voice_settings: { stability: 0.8, similarity_boost: 1, style: 0, use_speaker_boost: true, speed: 1 } },
+  // P3 es la que más suena a Alejandro (ll chilena). Las q buscan mejor calidad de audio.
   p3: { voz: VOZ_PRO, model_id: 'eleven_multilingual_v2', texto: 'chileno', voice_settings: { stability: 0.5, similarity_boost: 0.75, style: 0, use_speaker_boost: true, speed: 1 } },
-  p4: { voz: VOZ_PRO, model_id: 'eleven_v3', texto: 'v3', voice_settings: { stability: 0.5, similarity_boost: 0.8 } },
+  q1: { voz: VOZ_PRO, model_id: 'eleven_multilingual_v2', texto: 'chileno', voice_settings: { stability: 0.5, similarity_boost: 0.6, style: 0, use_speaker_boost: false, speed: 1 } },
+  q2: { voz: VOZ_PRO, model_id: 'eleven_multilingual_v2', texto: 'chileno', formato: 'mp3_44100_192', voice_settings: { stability: 0.5, similarity_boost: 0.75, style: 0, use_speaker_boost: true, speed: 1 } },
+  q3: { voz: VOZ_PRO, model_id: 'eleven_multilingual_v2', texto: 'chileno', formato: 'mp3_44100_192', voice_settings: { stability: 0.65, similarity_boost: 0.65, style: 0, use_speaker_boost: false, speed: 0.97 } },
 }
 const TEXTO_MUESTRA = 'Hola. Te voy a invitar a que cierres los ojos, de a poquito. <break time="1s" /> Imagina una estrella que brilla sobre ti, como una llave de luz. <break time="1s" /> Y ahora, desde lo más profundo de tu ser, dile a esa herida: «Ahora te veo, tal cual eres. Ya no te dejaré sola». <break time="2s" /> Siente cómo llega una lluvia suave, y todo se calma. <break time="1s" /> Estás aquí, en la vida. Gracias, gracias, gracias.'
 
@@ -212,11 +212,11 @@ const aYeismo = (t: string) => t.replace(/ll/g, 'y').replace(/Ll/g, 'Y').replace
 // v3 no lee etiquetas <break>: usa pausas con puntos suspensivos y una etiqueta de acento
 const aV3 = (t: string) => '[Chilean Spanish accent, calm and warm] ' + t.replace(/<break time="[\d.]+s" \/>/g, '...')
 
-async function grabar(texto: string, antes: string, despues: string, { voz: vozElegida, texto: modo, ...ajustes }: AjustesVoz = VOZ): Promise<Uint8Array> {
+async function grabar(texto: string, antes: string, despues: string, { voz: vozElegida, texto: modo, formato, ...ajustes }: AjustesVoz = VOZ): Promise<Uint8Array> {
   const voz = vozElegida ?? Deno.env.get('ELEVENLABS_VOICE_ID')
   if (modo === 'chileno') { texto = aYeismo(texto); antes = aYeismo(antes); despues = aYeismo(despues) }
   if (modo === 'v3') { texto = aV3(aYeismo(texto)); antes = ''; despues = '' }
-  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voz}?output_format=mp3_44100_128`, {
+  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voz}?output_format=${formato ?? 'mp3_44100_128'}`, {
     method: 'POST',
     headers: { 'xi-api-key': Deno.env.get('ELEVENLABS_API_KEY') ?? '', 'content-type': 'application/json', accept: 'audio/mpeg' },
     body: JSON.stringify({
@@ -379,10 +379,10 @@ Deno.serve(async (req) => {
 
   // Temporal (25-dic): ¿ya terminó de entrenar el clon profesional? Si sí, crea las muestras y avisa a Alejandro.
   if (accion === 'voz-pro') {
-    const ya = await sb.storage.from('meditaciones').createSignedUrl('_muestras/voz-p1.mp3', 60)
+    const ya = await sb.storage.from('meditaciones').createSignedUrl('_muestras/voz-q1.mp3', 60)
     if (ya.data?.signedUrl) return responder({ listo: true })
     try {
-      await grabar('Hola.', '', '', MUESTRAS.p1)
+      await grabar('Hola.', '', '', MUESTRAS.p3)
     } catch {
       return responder({ listo: false })
     }
@@ -394,7 +394,7 @@ Deno.serve(async (req) => {
         console.error('muestra', k, e)
       }
     }
-    await avisarPush(ADMINS, { titulo: '🎙️ Tu voz profesional está lista', texto: 'Escucha las muestras en la pestaña Voz y elige la que suena más a ti.', url: '/admin' })
+    await avisarPush(ADMINS, { titulo: '🎙️ Nuevas muestras de tu voz', texto: 'Escucha las versiones de P3 en la pestaña Voz.', url: '/admin' })
     return responder({ listo: true, creadas: true })
   }
 
