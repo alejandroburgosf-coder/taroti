@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Cabecera, toast } from '../components/Marco'
 import { supabase, useAcceso } from '../lib/acceso'
+import { ReproductorMeditacion } from '../components/ReproductorMeditacion'
 
 // Plan Esencial: lecciones de la Formación Esencial (se abren día a día), directos de los lunes
 // y la meditación personalizada de cada trimestre.
 
-type Med = { id: string; nombre: string; creado: string; lista: boolean; url: string | null }
+type Med = { id: string; nombre: string; creado: string; lista: boolean; url: string | null; musica: string | null }
 type Estado = { esencial: boolean; trimestral: boolean; puedePedir: boolean; meditaciones: Med[]; directo: { empieza: string; enlace: string | null } | null; admin: boolean }
 type Leccion = { id: string; datos: { titulo: string; vimeo: string; dia: number; descripcion?: string } }
 
@@ -115,7 +116,7 @@ export default function Esencial() {
                   {m.lista && m.url ? (
                     <>
                       <strong>Tu meditación, {m.nombre}</strong>
-                      <audio controls preload="none" src={m.url} style={{ width: '100%' }} />
+                      <ReproductorMeditacion voz={m.url} musica={m.musica} />
                     </>
                   ) : (
                     <p className="small" style={{ margin: 0 }}>⏳ Tu meditación se está preparando con mucho cariño. Estará aquí entre 24 y 48 horas después de pedirla ({new Date(m.creado).toLocaleDateString('es', { day: 'numeric', month: 'long' })}).</p>
@@ -291,6 +292,19 @@ type MedAdmin = {
   visible: boolean
   creado: string
   url: string | null
+  musica: string | null
+  musicaUrl: string | null
+}
+
+const MUSICAS: Record<string, string> = {
+  amor: '💗 Amor (528 Hz · theta 6 Hz)',
+  perdon: '🕊️ Perdón (396 Hz · theta 5 Hz)',
+  herida: '🩹 Sanar una herida (417 Hz · theta 4,5 Hz)',
+  relacion: '🤝 Relación (639 Hz · 7,5 Hz)',
+  calma: '🌿 Calma y ansiedad (432 Hz · alfa 10 Hz)',
+  manifestar: '✨ Manifestar (852 Hz · theta 7 Hz)',
+  foco: '🎯 Foco (741 Hz · beta 14 Hz)',
+  dormir: '🌙 Dormir (174 Hz · delta 2 Hz)',
 }
 
 const ESTADOS: Record<string, string> = {
@@ -321,6 +335,7 @@ export function Revisar() {
   const accion = async (a: string, id: string, extra: Record<string, unknown> = {}) => {
     const r = await llamar<{ ok?: boolean; publicar_en?: string }>(a, { id, ...extra })
     if (r.error) return toast(r.error)
+    if (a === 'musica') return (toast('Música cambiada.'), cargar())
     toast(a === 'aprobar' ? `Aprobada. La ve el ${new Date(r.publicar_en!).toLocaleString('es', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}.` : 'Rehaciéndola…')
     setAbierta(null)
     cargar()
@@ -340,7 +355,15 @@ export function Revisar() {
           </div>
           <p className="small muted" style={{ margin: 0 }}>{m.email} · pedida el {new Date(m.creado).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
           {m.error && <p className="small" style={{ margin: 0, color: '#b8471b' }}>{m.error}</p>}
-          {m.url && <audio controls preload="none" src={m.url} style={{ width: '100%' }} />}
+          {m.url && <ReproductorMeditacion voz={m.url} musica={m.musicaUrl} />}
+          {m.estado !== 'pendiente' && (
+            <label className="campo small">Música de fondo
+              <select value={m.musica ?? ''} onChange={(e) => accion('musica', m.id, { musica: e.target.value })}>
+                {!m.musica && <option value="">La elige al escribir el guion…</option>}
+                {Object.entries(MUSICAS).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+              </select>
+            </label>
+          )}
           {m.estado === 'revision' && !m.aprobada && m.publicar_en && (
             <p className="small" style={{ margin: 0 }}>Si no haces nada, la persona la recibe el {new Date(m.publicar_en).toLocaleString('es', { weekday: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}.</p>
           )}

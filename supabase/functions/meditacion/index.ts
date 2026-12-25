@@ -31,6 +31,7 @@ type Fila = {
   intentos: number
   aprobada: string | null
   publicar_en: string | null
+  musica: string | null
   creado: string
   actualizado: string
 }
@@ -86,7 +87,12 @@ FORMATO
 - Escribe solo lo que se va a decir, más las etiquetas de pausa: sin títulos, sin acotaciones, sin emojis, sin listas, sin números de parte.
 - Evita la fórmula «no es X, sino Y» y no empieces frases con «No». Escribe en afirmativo.
 
+MÚSICA DE FONDO
+Elige la pista que mejor acompaña su propósito, con una de estas claves exactas:
+amor (amor propio, abrir el corazón) · perdon (perdonar, soltar culpa) · herida (sanar una herida, el niño interior) · relacion (pareja, familia, alguien concreto) · calma (estrés, ansiedad, volver a la calma) · manifestar (abundancia, nueva etapa, abrirse a la vida) · foco (mente inquieta, claridad, concentración) · dormir (si la escuchará antes de dormir y busca descanso)
+
 Formato de tu respuesta, exactamente así:
+MÚSICA: una clave de la lista
 REVISAR: sí o no, y en pocas palabras por qué (pon «sí» si la persona habla de autolesión, de hacerse daño, de violencia o de una crisis grave; en ese caso escribe igualmente una meditación suave de calma y apoyo)
 ---
 (el guion completo)`
@@ -102,7 +108,9 @@ function pedido(r: Record<string, string>) {
   ].join('\n')
 }
 
-async function escribirGuion(r: Record<string, string>): Promise<{ guion: string; revisar: string }> {
+export const MUSICAS = ['amor', 'perdon', 'herida', 'relacion', 'calma', 'manifestar', 'foco', 'dormir']
+
+async function escribirGuion(r: Record<string, string>): Promise<{ guion: string; revisar: string; musica: string }> {
   const claude = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') })
   const respuesta = await claude.beta.messages
     .stream({
@@ -121,7 +129,10 @@ async function escribirGuion(r: Record<string, string>): Promise<{ guion: string
   const [cabeza, ...resto] = texto.split(/\n-{3,}\n/)
   const guion = resto.join('\n').trim()
   if (!guion || guion.length < 2000) throw new Error('El guion salió incompleto.')
-  return { guion, revisar: cabeza.replace(/^REVISAR:\s*/i, '').trim() }
+  const clave = (cabeza.match(/M[ÚU]SICA:\s*([a-záéíóú]+)/i)?.[1] ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const musica = MUSICAS.includes(clave) ? clave : 'calma'
+  const revisar = (cabeza.match(/REVISAR:\s*([\s\S]*)/i)?.[1] ?? '').trim()
+  return { guion, revisar, musica }
 }
 
 // ───────────────────────── La voz (ElevenLabs) ─────────────────────────
@@ -218,8 +229,8 @@ async function paso(id: string) {
   try {
     if (!f.guion) {
       await sb.from('meditaciones').update({ estado: 'guion' }).eq('id', id)
-      const { guion, revisar } = await escribirGuion(f.respuestas)
-      await sb.from('meditaciones').update({ guion, estado: 'voz', partes: 0, error: /^s[ií]/i.test(revisar) ? `⚠️ Revisar: ${revisar}` : null, actualizado: new Date().toISOString() }).eq('id', id)
+      const { guion, revisar, musica } = await escribirGuion(f.respuestas)
+      await sb.from('meditaciones').update({ guion, musica: f.musica ?? musica, estado: 'voz', partes: 0, error: /^s[ií]/i.test(revisar) ? `⚠️ Revisar: ${revisar}` : null, actualizado: new Date().toISOString() }).eq('id', id)
       return empujar(id)
     }
     const lista = trozos(f.guion)
@@ -303,6 +314,7 @@ async function miEsencial(email: string): Promise<{ trimestral: boolean; periodo
 }
 
 const visible = (f: Fila) => f.estado === 'revision' && !!f.audio && !!f.publicar_en && Date.parse(f.publicar_en) <= Date.now()
+const musicaDe = async (f: Fila) => (await sb.storage.from('musica').createSignedUrl(`final/${f.musica ?? 'calma'}.mp3`, 60 * 60 * 6)).data?.signedUrl ?? null
 const enlace = async (ruta: string) => (await sb.storage.from('meditaciones').createSignedUrl(ruta, 60 * 60 * 6)).data?.signedUrl ?? null
 
 const TEXTO_MAX = 1500
@@ -349,6 +361,7 @@ Deno.serve(async (req) => {
           creado: f.creado,
           lista: visible(f),
           url: visible(f) && f.audio ? await enlace(f.audio) : null,
+          musica: visible(f) ? await musicaDe(f) : null,
         })),
       )
       return responder({
@@ -406,6 +419,8 @@ Deno.serve(async (req) => {
             visible: visible(f),
             creado: f.creado,
             url: f.audio ? await enlace(f.audio) : null,
+            musica: f.musica,
+            musicaUrl: await musicaDe(f),
           })),
         ),
       })
@@ -415,6 +430,13 @@ Deno.serve(async (req) => {
     const { data: f0 } = await sb.from('meditaciones').select('*').eq('id', id).maybeSingle()
     const f = f0 as Fila | null
     if (!f) return responder({ error: 'No existe.' }, 404)
+
+    if (accion === 'musica') {
+      const clave = String(body.musica ?? '')
+      if (!MUSICAS.includes(clave)) return responder({ error: 'Esa música no existe.' }, 400)
+      await sb.from('meditaciones').update({ musica: clave }).eq('id', id)
+      return responder({ ok: true })
+    }
 
     if (accion === 'aprobar') {
       // Nunca antes de 24 horas desde que la pidió
