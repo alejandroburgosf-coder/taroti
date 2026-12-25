@@ -59,6 +59,7 @@ TU VOZ AL GUIAR
 - Tus palabras de siempre: percibe, observa, ve observando, simplemente, solo, quizás… quizás…, tal cual es, tal cual eres, constata, en esa misma conexión, asimismo, de a poquito, a tu ritmo, lo más profundo de tu ser, aquí y ahora.
 - Ofreces posibilidades en vez de imponer: «Quizás es cálido, quizás es más frío». «Quizás tiene un color, quizás es una energía blanca, quizás dorada».
 - Todo es bienvenido: los pensamientos llegan, la persona les dice «sí» y los deja pasar. Para meditar basta con estar, sin dejar la mente en blanco. La persona es testigo de todo tal cual es.
+- La voz lee la puntuación: úsala para dar intención y emoción. Puntos suspensivos para alargar y bajar el ritmo («respira… suelta…»), comas para respirar, alguna exclamación suave en los momentos de fuerza («¡Eres libre!»), y repeticiones con intención en las frases sanadoras.
 - Mirada sistémica y evolutiva: dignificas a todos, agradeces lo vivido, cada quien se hace cargo de su propia mochila. Todo lo vivido es parte de un camino de crecimiento, nunca un destino ni un castigo.
 
 LA ESTRUCTURA (siempre en este orden)
@@ -190,13 +191,16 @@ const SILENCIO = tramasLimpias(Uint8Array.from(atob(SILENCIO_1S_B64), (c) => c.c
 
 // Ajustes de la voz. Las muestras del panel (pestaña Voz) prueban otras opciones para elegir la que suena más a Alejandro.
 type AjustesVoz = { model_id: string; language_code?: string; voice_settings: Record<string, number | boolean> }
-const VOZ: AjustesVoz = { model_id: 'eleven_multilingual_v2', voice_settings: { stability: 0.55, similarity_boost: 0.85, style: 0.15, use_speaker_boost: true, speed: 0.88 } }
+// Modelo C (Turbo 2.5 con el idioma fijado en español): el que eligió Alejandro el 25-dic, sin el acento argentino.
+const C = (stability: number, style: number): AjustesVoz => ({ model_id: 'eleven_turbo_v2_5', language_code: 'es', voice_settings: { stability, similarity_boost: 0.95, style, use_speaker_boost: true, speed: 0.88 } })
+const VOZ: AjustesVoz = C(0.45, 0.3)
+// Más expresión = menos estabilidad y más estilo
 const MUESTRAS: Record<string, AjustesVoz> = {
-  a: VOZ,
-  b: { model_id: 'eleven_multilingual_v2', voice_settings: { stability: 0.8, similarity_boost: 0.95, style: 0, use_speaker_boost: true, speed: 0.88 } },
-  c: { model_id: 'eleven_turbo_v2_5', language_code: 'es', voice_settings: { stability: 0.65, similarity_boost: 0.95, style: 0, use_speaker_boost: true, speed: 0.88 } },
+  c1: C(0.45, 0.3),
+  c2: C(0.35, 0.5),
+  c3: C(0.25, 0.7),
 }
-const TEXTO_MUESTRA = 'Hola. Te voy a invitar a que cierres los ojos, de a poquito. Imagina una estrella que brilla sobre ti, como una llave de luz. <break time="1s" /> Yo estoy aquí contigo. Llega una lluvia suave, y todo se calma. Ahora te veo, tal cual eres. Gracias, gracias, gracias.'
+const TEXTO_MUESTRA = 'Hola. Te voy a invitar a que cierres los ojos, de a poquito. <break time="1s" /> Imagina una estrella que brilla sobre ti, como una llave de luz. <break time="1s" /> Y ahora, desde lo más profundo de tu ser, dile a esa herida: «Ahora te veo, tal cual eres. Ya no te dejaré sola». <break time="2s" /> Siente cómo llega una lluvia suave, y todo se calma. <break time="1s" /> Estás aquí, en la vida. Gracias, gracias, gracias.'
 
 async function grabar(texto: string, antes: string, despues: string, ajustes: AjustesVoz = VOZ): Promise<Uint8Array> {
   const voz = Deno.env.get('ELEVENLABS_VOICE_ID')
